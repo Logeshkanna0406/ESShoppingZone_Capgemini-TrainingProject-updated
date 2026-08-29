@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone Payment</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/checkout}">Back</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="order-tracker">
+            <div class="tracker-step completed">
+                <div class="tracker-bullet">✓</div>
+                <div style="font-weight: 600;">Address Selected</div>
+            </div>
+            <div class="tracker-step active">
+                <div class="tracker-bullet">2</div>
+                <div style="font-weight: 600;">Payment Method</div>
+            </div>
+            <div class="tracker-step">
+                <div class="tracker-bullet">3</div>
+                <div style="font-weight: 600;">Order Confirmation</div>
+            </div>
+        </div>
+
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+            <div>
+                <!-- Selected Address preview -->
+                <div class="card" style="margin-bottom: 16px;">
+                    <h4>Delivery To:</h4>
+                    <p><strong th:text="${selectedAddress.houseNumber} + ', ' + ${selectedAddress.streetName}"></strong>, <span th:text="${selectedAddress.city} + ', ' + ${selectedAddress.state} + ' - ' + ${selectedAddress.pincode}"></span></p>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">Select Payment Option</h3>
+
+                    <form th:action="@{/checkout/process}" method="post">
+                        <input type="hidden" name="addressId" th:value="${selectedAddress.addressId}">
+
+                        <!-- Option 1: EShoppingZone Wallet -->
+                        <div style="border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 14px;">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                                <input type="radio" name="paymentMode" value="WALLET" checked style="margin-top: 4px;">
+                                <div>
+                                    <strong>👛 EShoppingZone E-Wallet</strong>
+                                    <p style="margin-top: 4px; color: #555;">Available Balance: <strong style="color: #2874f0;" th:text="'₹' + ${#numbers.formatDecimal(wallet.balance, 1, 2)}">₹0.00</strong></p>
+                                    <div th:if="${wallet.balance < cart.totalPrice}" style="margin-top: 8px; font-size: 0.85rem; color: #d32f2f;">
+                                        ⚠️ Insufficient balance. <a th:href="@{/wallet/add-money}" target="_blank" style="font-weight: bold; text-decoration: underline;">Add Money to Wallet</a> and refresh.
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Option 2: Cash on Delivery -->
+                        <div style="border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 20px;">
+                            <label style="display: flex; align-items: flex-start; gap: 10px; cursor: pointer;">
+                                <input type="radio" name="paymentMode" value="COD" style="margin-top: 4px;">
+                                <div>
+                                    <strong>💵 Cash on Delivery (COD)</strong>
+                                    <p style="margin-top: 4px; color: #555;">Pay with cash when your package is delivered to your doorstep.</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 12px 0; font-size: 1.1rem;">Place Order Now</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Price Breakdown Summary -->
+            <div class="card" style="height: fit-content;">
+                <h3 style="border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">Order Summary</h3>
+                <div th:each="item : ${cart.items}" style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem;">
+                    <span th:text="${item.productName} + ' × ' + ${item.quantity}">Product × 1</span>
+                    <span th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px; font-weight: 700; font-size: 1.15rem;">
+                    <span>Total Payable</span>
+                    <span style="color: #2874f0;" th:text="'₹' + ${#numbers.formatDecimal(cart.totalPrice, 1, 2)}">₹0.00</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

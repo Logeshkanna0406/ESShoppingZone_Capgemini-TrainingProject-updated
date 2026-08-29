@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Addresses – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/checkout}">Back to Checkout</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 650px;">
+        <div class="card">
+            <h2>Select or Add Address</h2>
+            <div th:each="addr : ${addresses}" style="border: 1px solid var(--border); border-radius: 4px; padding: 14px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p><strong th:text="${addr.houseNumber} + ', ' + ${addr.streetName}"></strong></p>
+                    <p style="color: #666; font-size: 0.9rem;" th:text="${addr.city} + ', ' + ${addr.state} + ' - ' + ${addr.pincode}"></p>
+                </div>
+                <a th:href="@{/checkout/payment(addressId=${addr.addressId})}" class="btn btn-primary btn-sm">Select for Order</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

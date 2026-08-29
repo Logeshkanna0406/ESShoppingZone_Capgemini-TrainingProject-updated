@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Wallet Statements – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/wallet}">Back to Wallet</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="card">
+            <h2>All Wallet Account Statements</h2>
+            <div th:if="${#lists.isEmpty(statements)}" style="text-align: center; color: #878787; padding: 40px;">
+                No statement entries found.
+            </div>
+
+            <table th:unless="${#lists.isEmpty(statements)}" class="table">
+                <thead>
+                    <tr>
+                        <th>Statement ID</th>
+                        <th>Date & Time</th>
+                        <th>Transaction Type</th>
+                        <th>Remarks / Order Reference</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="stmt : ${statements}">
+                        <td th:text="'#' + ${stmt.statementId}">#1</td>
+                        <td th:text="${#temporals.format(stmt.dateTime, 'dd-MMM-yyyy HH:mm:ss')}">Date</td>
+                        <td>
+                            <span class="badge" th:style="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'SALE_CREDIT' or stmt.transactionType == 'REFUND' ? 'background-color: #388e3c;' : 'background-color: #d32f2f;'}" th:text="${stmt.transactionType}">TOPUP</span>
+                        </td>
+                        <td>
+                            <span th:text="${stmt.transactionRemarks}">Remarks</span>
+                            <span th:if="${stmt.orderId}" style="color: #878787;"> (Order #<span th:text="${stmt.orderId}"></span>)</span>
+                        </td>
+                        <td style="font-weight: 700;" th:style="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'SALE_CREDIT' or stmt.transactionType == 'REFUND' ? 'color: #388e3c;' : 'color: #d32f2f;'}" th:text="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'SALE_CREDIT' or stmt.transactionType == 'REFUND' ? '+ ₹' : '- ₹'} + ${#numbers.formatDecimal(stmt.amount, 1, 2)}">₹0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

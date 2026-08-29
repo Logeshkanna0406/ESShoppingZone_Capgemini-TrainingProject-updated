@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Products – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <form class="nav-search" th:action="@{/search}" method="get">
+                <input type="text" name="query" th:value="${searchQuery}" placeholder="Search products..." required>
+                <button type="submit">Search</button>
+            </form>
+            <ul class="nav-links">
+                <li th:if="${currentUser == null}"><a th:href="@{/login}" class="btn btn-secondary btn-sm">Login</a></li>
+                <li th:if="${currentUser == null}"><a th:href="@{/register}">Register</a></li>
+                <li th:if="${currentUser != null}"><a th:href="@{/profile}">👤 <span th:text="${currentUser.username}">User</span></a></li>
+                <li th:if="${currentUser != null}"><a th:href="@{/wallet}">👛 Wallet</a></li>
+                <li th:if="${currentUser != null}"><a th:href="@{/orders}">📦 Orders</a></li>
+                <li><a th:href="@{/cart}">🛒 Cart <span class="badge" th:text="${cartCount}">0</span></a></li>
+                <li th:if="${currentUser != null}"><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <nav class="category-strip">
+        <div class="category-container">
+            <a class="category-item" th:href="@{/products(category='Electronics')}">📱 Electronics</a>
+            <a class="category-item" th:href="@{/products(category='Books')}">📚 Books</a>
+            <a class="category-item" th:href="@{/products(category='Apparel')}">👕 Apparel</a>
+            <a class="category-item" th:href="@{/products(category='Personal Care')}">💄 Personal Care</a>
+            <a class="category-item" th:href="@{/products(category='Home & Kitchen')}">🍳 Home & Kitchen</a>
+            <a class="category-item" th:href="@{/products(category='Accessories')}">🕶️ Accessories</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <h2 style="margin-bottom: 20px;">
+            <span th:if="${selectedCategory != null}" th:text="'Category: ' + ${selectedCategory}"></span>
+            <span th:if="${searchQuery != null}" th:text="'Search Results for: \'' + ${searchQuery} + '\''"></span>
+            <span th:if="${selectedCategory == null and searchQuery == null}">All Products</span>
+        </h2>
+
+        <div th:if="${#lists.isEmpty(products)}" class="card" style="text-align: center; padding: 40px;">
+            <h3>No products found matching your selection.</h3>
+            <a th:href="@{/products}" class="btn btn-primary" style="margin-top: 15px;">Browse All Products</a>
+        </div>
+
+        <div class="product-grid" th:unless="${#lists.isEmpty(products)}">
+            <div th:each="product : ${products}" class="product-card">
+                <a th:href="@{'/products/' + ${product.productId}}">
+                    <img th:src="${product.image}" th:alt="${product.productName}">
+                </a>
+                <span class="product-category" th:text="${product.category}">Category</span>
+                <a th:href="@{'/products/' + ${product.productId}}" class="product-title" th:text="${product.productName}">Product Name</a>
+                <div>
+                    <span class="product-rating" th:text="'★ ' + ${product.rating}">★ 4.5</span>
+                    <span style="font-size: 0.8rem; color: #878787;" th:text="'(' + ${product.numberOfRatings} + ')'"></span>
+                </div>
+                <div class="product-price">
+                    <span th:text="'₹' + ${#numbers.formatDecimal(product.price, 1, 2)}">₹999.00</span>
+                    <span th:if="${product.stockQuantity <= 0}" class="badge" style="background-color: #d32f2f; margin-left: 6px; font-size: 11px;">OUT OF STOCK</span>
+                </div>
+                <div class="product-card-actions">
+                    <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="display: flex; gap: 6px; align-items: center; flex: 1;">
+                        <input type="hidden" name="productId" th:value="${product.productId}">
+                        <input type="number" name="quantity" value="1" min="1" th:max="${product.stockQuantity}" class="form-control" style="width: 55px; padding: 4px; font-weight: bold; text-align: center;" title="Quantity">
+                        <button type="submit" class="btn btn-primary" style="flex: 1; padding: 6px 10px; font-size: 0.9rem;">Add to Cart</button>
+                    </form>
+                    <button th:if="${product.stockQuantity <= 0}" class="btn" style="flex: 1; width: 100%; background-color: #e0e0e0; color: #888; cursor: not-allowed;" disabled>Sold Out</button>
+                    <a th:href="@{'/products/' + ${product.productId}}" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.9rem;">Details</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

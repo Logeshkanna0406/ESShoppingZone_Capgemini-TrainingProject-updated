@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Error – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 600px; text-align: center; margin-top: 50px;">
+        <div class="card">
+            <div style="font-size: 3.5rem; color: #d32f2f; margin-bottom: 12px;">⚠️</div>
+            <h2>Oops! Something went wrong</h2>
+            <div th:if="${errorMessage}" class="alert alert-danger" style="margin: 20px 0;" th:text="${errorMessage}">
+                An unexpected error occurred.
+            </div>
+            <p style="color: #666; margin-bottom: 24px;">Please check the request details or try again later.</p>
+            <a th:href="@{/home}" class="btn btn-primary">Return to Homepage</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

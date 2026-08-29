@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Customer Wallet – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar" th:style="${currentUser != null and currentUser.role == 'ADMIN' ? 'background-color: #1a237e;' : ''}">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="${currentUser != null and currentUser.role == 'ADMIN' ? '/admin' : '/home'}">
+                <span th:text="${currentUser != null and currentUser.role == 'ADMIN' ? '🛡️ EShoppingZone Admin' : '🛒 EShoppingZone'}">🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li th:if="${currentUser != null and currentUser.role == 'ADMIN'}"><a th:href="@{/admin}">Dashboard</a></li>
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li th:if="${currentUser == null or currentUser.role == 'CUSTOMER'}"><a th:href="@{/cart}">Cart (<span th:text="${cartCount != null ? cartCount : 0}">0</span>)</a></li>
+                <li th:if="${currentUser == null or currentUser.role == 'CUSTOMER'}"><a th:href="@{/orders}">Orders</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 900px;">
+        <div th:if="${param.topup}" class="alert alert-success">Money added to wallet successfully!</div>
+
+        <!-- Wallet Card -->
+        <div class="card" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; display: flex; justify-content: space-between; align-items: center; border-radius: 8px;">
+            <div>
+                <p style="text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; opacity: 0.9;" th:text="${currentUser != null and currentUser.role == 'ADMIN' ? '🛡️ EShoppingZone Admin Platform Wallet' : (currentUser != null and currentUser.role == 'DELIVERY_AGENT' ? '🚚 Delivery Agent Commission Wallet' : '🛒 EShoppingZone Customer Wallet')}">EShoppingZone Wallet</p>
+                <div style="font-size: 2.6rem; font-weight: 700; margin: 8px 0; color: #ffd700;" th:text="${wallet != null ? '₹' + #numbers.formatDecimal(wallet.balance, 1, 2) : '₹0.00'}">₹0.00</div>
+                <p style="font-size: 0.9rem; opacity: 0.85;" th:if="${currentUser != null and currentUser.role == 'ADMIN'}">Platform Fee Share: <strong>5% of every delivered order</strong></p>
+                <p style="font-size: 0.9rem; opacity: 0.85;" th:if="${currentUser != null and currentUser.role == 'DELIVERY_AGENT'}">Delivery Commission: <strong>5% of every completed delivery</strong></p>
+                <p style="font-size: 0.9rem; opacity: 0.85;" th:if="${currentUser == null or currentUser.role == 'CUSTOMER'}">Instant checkout and automated refunds.</p>
+            </div>
+            <div th:if="${currentUser == null or currentUser.role == 'CUSTOMER'}">
+                <a th:href="@{/wallet/add-money}" class="btn btn-secondary" style="font-size: 1.1rem; padding: 12px 24px;">+ Add Money</a>
+            </div>
+            <div th:if="${currentUser != null and currentUser.role == 'ADMIN'}">
+                <a th:href="@{/admin}" class="btn btn-secondary" style="font-size: 1rem; padding: 10px 20px;">&larr; Admin Dashboard</a>
+            </div>
+        </div>
+
+        <!-- Recent Statements -->
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+                <h3>Transaction History</h3>
+                <a th:href="@{/wallet/statements}" class="btn btn-outline btn-sm">View All</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(statements)}" style="text-align: center; color: #878787; padding: 30px;">
+                No wallet transactions recorded yet.
+            </div>
+
+            <table th:unless="${#lists.isEmpty(statements)}" class="table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Remarks / Order</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="stmt : ${statements}">
+                        <td style="font-size: 0.85rem; color: #666;" th:text="${#temporals.format(stmt.dateTime, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td>
+                            <span class="badge" th:style="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'REFUND' ? 'background-color: #388e3c;' : 'background-color: #d32f2f;'}" th:text="${stmt.transactionType}">TOPUP</span>
+                        </td>
+                        <td>
+                            <span th:text="${stmt.transactionRemarks}">Remarks</span>
+                            <span th:if="${stmt.orderId}" style="font-size: 0.8rem; color: #878787;"> (Order #<span th:text="${stmt.orderId}"></span>)</span>
+                        </td>
+                        <td style="font-weight: 700;" th:style="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'REFUND' ? 'color: #388e3c;' : 'color: #d32f2f;'}" th:text="${stmt.transactionType == 'WALLET_TOPUP' or stmt.transactionType == 'REFUND' ? '+ ₹' : '- ₹'} + ${#numbers.formatDecimal(stmt.amount, 1, 2)}">₹0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

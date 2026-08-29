@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="'Order #' + ${order.orderId} + ' – EShoppingZone'">Order Details – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/orders}">Back to Orders</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 20px;">
+                <div>
+                    <h2>Order #<span th:text="${order.orderId}">1001</span></h2>
+                    <p style="color: #878787; font-size: 0.9rem;">Placed on: <span th:text="${#temporals.format(order.orderDate, 'dd MMMM yyyy, hh:mm a')}">Date</span></p>
+                </div>
+                <div>
+                    <span class="badge" style="font-size: 1rem; padding: 6px 14px;" th:style="${order.orderStatus == 'DELIVERED' ? 'background-color: #388e3c;' : (order.orderStatus == 'CANCELED' ? 'background-color: #d32f2f;' : 'background-color: #2874f0;')}" th:text="${order.orderStatus}">ORDERED</span>
+                </div>
+            </div>
+
+            <!-- Visual Progress Timeline Tracker -->
+            <div th:if="${order.orderStatus != 'CANCELED'}" class="order-tracker">
+                <div class="tracker-step completed">
+                    <div class="tracker-bullet">✓</div>
+                    <div style="font-weight: 600;">Ordered</div>
+                </div>
+                <div class="tracker-step" th:classappend="${order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED'} ? 'completed' : ''">
+                    <div class="tracker-bullet" th:text="${order.orderStatus == 'SHIPPED' or order.orderStatus == 'DELIVERED'} ? '✓' : '2'">2</div>
+                    <div style="font-weight: 600;">Shipped</div>
+                </div>
+                <div class="tracker-step" th:classappend="${order.orderStatus == 'DELIVERED'} ? 'completed' : ''">
+                    <div class="tracker-bullet" th:text="${order.orderStatus == 'DELIVERED'} ? '✓' : '3'">3</div>
+                    <div style="font-weight: 600;">Delivered</div>
+                </div>
+            </div>
+
+            <div th:if="${order.orderStatus == 'CANCELED'}" class="alert alert-danger" style="text-align: center; font-size: 1.05rem;">
+                ❌ This order has been canceled. If paid via Wallet, your refund has been credited back to your wallet.
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-top: 20px;">
+                <div>
+                    <h3>Ordered Items</h3>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="item : ${order.items}">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <img th:src="${item.image}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                        <div>
+                                            <strong th:text="${item.productName}">Product</strong>
+                                            <div style="font-size: 0.8rem; color: #878787;">Merchant ID: <span th:text="${item.merchantId}">1</span></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td th:text="'₹' + ${#numbers.formatDecimal(item.unitPrice, 1, 2)}">₹0.00</td>
+                                <td th:text="${item.quantity}">1</td>
+                                <td style="font-weight: 600;" th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div>
+                    <div class="card" style="background-color: #f9f9f9; padding: 16px; margin-bottom: 16px;">
+                        <h4 style="margin-bottom: 10px;">Delivery Address</h4>
+                        <p><strong th:text="${order.address.fullName}">Customer</strong> (<span th:text="${order.address.mobileNumber}">Phone</span>)</p>
+                        <p th:text="${order.address.houseNumber} + ', ' + ${order.address.streetName}"></p>
+                        <p th:text="${order.address.city} + ', ' + ${order.address.state} + ' - ' + ${order.address.pincode}"></p>
+                    </div>
+
+                    <div class="card" style="background-color: #f9f9f9; padding: 16px;">
+                        <h4 style="margin-bottom: 10px;">Payment Summary</h4>
+                        <p><strong>Mode:</strong> <span th:text="${order.paymentMode}">WALLET</span></p>
+                        <p><strong>Status:</strong> <span th:text="${order.paymentStatus}">SUCCESS</span></p>
+                        <p style="margin-top: 8px; font-size: 1.2rem; font-weight: 700; color: #2874f0;">Total: ₹<span th:text="${#numbers.formatDecimal(order.totalAmount, 1, 2)}">0.00</span></p>
+                    </div>
+
+                    <!-- Cancel Order Option -->
+                    <div th:if="${order.orderStatus == 'ORDERED'}" style="margin-top: 20px;">
+                        <form th:action="@{'/orders/' + ${order.orderId} + '/cancel'}" method="post" onsubmit="return confirm('Are you sure you want to cancel this order?')">
+                            <button type="submit" class="btn btn-danger" style="width: 100%;">Cancel Order</button>
+                        </form>
+                    </div>
+                    <div th:if="${order.orderStatus == 'SHIPPED'}" style="margin-top: 14px; font-size: 0.85rem; color: #878787;">
+                        ℹ️ Order is already shipped and cannot be canceled.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

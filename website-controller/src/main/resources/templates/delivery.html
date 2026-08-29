@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Delivery Executive Portal – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar" style="background-color: #00695c;">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/delivery}">
+                <span>🚚 EShoppingZone Delivery Portal</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Delivery Agent Earnings Info -->
+        <div class="card" style="background: linear-gradient(135deg, #004d40 0%, #00796b 100%); color: white; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="color: white; margin-bottom: 4px;">Delivery Agent Commission Wallet</h3>
+                    <p style="margin: 0; opacity: 0.9; font-size: 0.9rem;">You earn <strong>5% Commission</strong> instantly on the price of each order upon marking it as <strong>DELIVERED</strong>!</p>
+                </div>
+                <div style="text-align: right;" th:if="${wallet != null}">
+                    <span style="font-size: 0.85rem; opacity: 0.8;">Wallet Balance</span>
+                    <h2 style="color: #ffd700; margin: 0;" th:text="'₹' + ${#numbers.formatDecimal(wallet.balance, 1, 2)}">₹0.00</h2>
+                </div>
+            </div>
+        </div>
+
+        <h2>Assigned Deliveries</h2>
+
+        <div th:if="${#lists.isEmpty(orders)}" class="card" style="text-align: center; padding: 40px; color: #878787;">
+            <h3>No pending deliveries assigned to you at the moment.</h3>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(orders)}" style="display: flex; flex-direction: column; gap: 16px;">
+            <div th:each="ord : ${orders}" class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;">
+                    <div>
+                        <strong>Order #<span th:text="${ord.orderId}">1001</span></strong>
+                        <span style="font-size: 0.85rem; color: #878787; margin-left: 10px;" th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</span>
+                    </div>
+                    <div>
+                        <span class="badge" th:style="${ord.orderStatus == 'DELIVERED' ? 'background-color: #388e3c;' : (ord.orderStatus == 'CANCELED' ? 'background-color: #d32f2f;' : 'background-color: #2874f0;')}" th:text="${ord.orderStatus}">STATUS</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: center;">
+                    <div>
+                        <p><strong>Customer:</strong> <span th:text="${ord.address.fullName}">Name</span> (<span th:text="${ord.address.mobileNumber}">Phone</span>)</p>
+                        <p><strong>Address:</strong> <span th:text="${ord.address.houseNumber} + ', ' + ${ord.address.streetName} + ', ' + ${ord.address.city} + ' - ' + ${ord.address.pincode}">Address</span></p>
+                        <p style="margin-top: 6px;"><strong>Payment:</strong> <span th:text="${ord.paymentMode}">COD</span> | <strong>Amount:</strong> <span style="color: #2874f0; font-weight: bold;" th:text="'₹' + ${#numbers.formatDecimal(ord.totalAmount, 1, 2)}">₹0.00</span></p>
+                    </div>
+
+                    <div th:if="${ord.orderStatus != 'DELIVERED' and ord.orderStatus != 'CANCELED'}">
+                        <form th:action="@{'/delivery/orders/' + ${ord.orderId} + '/status'}" method="post" style="display: flex; flex-direction: column; gap: 8px;">
+                            <label style="font-size: 0.85rem; font-weight: 600;">Update Status:</label>
+                            <select name="orderStatus" class="form-control">
+                                <option value="SHIPPED" th:selected="${ord.orderStatus == 'SHIPPED'}">Mark as SHIPPED (Out for delivery)</option>
+                                <option value="DELIVERED" th:selected="${ord.orderStatus == 'DELIVERED'}">Mark as DELIVERED</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Update Delivery Status</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Orders – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/cart}">Cart (<span th:text="${cartCount}">0</span>)</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <h2>My Orders</h2>
+
+        <div th:if="${#lists.isEmpty(orders)}" class="card" style="text-align: center; padding: 50px;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">📦</div>
+            <h3>No orders found yet</h3>
+            <p style="color: #878787; margin: 10px 0 20px;">You haven't placed any orders yet. Start exploring our catalog!</p>
+            <a th:href="@{/products}" class="btn btn-primary">Start Shopping</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(orders)}" style="display: flex; flex-direction: column; gap: 16px; margin-top: 16px;">
+            <div th:each="order : ${orders}" class="card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;">
+                    <div>
+                        <strong>Order #<span th:text="${order.orderId}">1001</span></strong>
+                        <span style="color: #878787; font-size: 0.85rem; margin-left: 10px;" th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</span>
+                    </div>
+                    <div>
+                        <span class="badge" th:style="${order.orderStatus == 'DELIVERED' ? 'background-color: #388e3c;' : (order.orderStatus == 'CANCELED' ? 'background-color: #d32f2f;' : 'background-color: #2874f0;')}" th:text="${order.orderStatus}">ORDERED</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p style="font-size: 0.9rem; color: #555;">Items: <span th:text="${#lists.size(order.items)}">1</span> | Payment: <span th:text="${order.paymentMode}">WALLET</span> (<span th:text="${order.paymentStatus}">SUCCESS</span>)</p>
+                        <p style="font-weight: 700; font-size: 1.15rem; color: #2874f0; margin-top: 4px;" th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0.00</p>
+                    </div>
+                    <div>
+                        <a th:href="@{'/orders/' + ${order.orderId}}" class="btn btn-outline btn-sm">View Order Details & Track</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

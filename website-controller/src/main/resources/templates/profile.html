@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Profile – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/cart}">Cart (<span th:text="${cartCount}">0</span>)</a></li>
+                <li><a th:href="@{/orders}">Orders</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 900px;">
+        <div th:if="${param.updated}" class="alert alert-success">Profile updated successfully!</div>
+
+        <div class="card" style="display: flex; gap: 24px; align-items: center; margin-bottom: 20px;">
+            <img th:src="${profile.image != null ? profile.image : 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150'}" alt="Profile Image" style="width: 110px; height: 110px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary);">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <h2 th:text="${profile.fullName}">User Full Name</h2>
+                    <span class="badge" style="background-color: #2874f0;" th:text="${profile.role}">CUSTOMER</span>
+                </div>
+                <p style="color: #666; margin: 4px 0;">@<span th:text="${profile.username}">username</span> | <span th:text="${profile.email}">email@example.com</span></p>
+                <p style="color: #666; font-size: 0.9rem;">Mobile: <span th:text="${profile.mobileNumber != null ? profile.mobileNumber : 'Not set'}">9876543210</span></p>
+                <p style="color: #666; font-size: 0.9rem;">DOB: <span th:text="${profile.dateOfBirth != null ? #temporals.format(profile.dateOfBirth, 'dd-MMM-yyyy') : 'Not set'}">01-Jan-1995</span> | Gender: <span th:text="${profile.gender != null ? profile.gender : 'Not set'}">MALE</span></p>
+                <p th:if="${profile.about}" style="margin-top: 8px; font-style: italic; color: #555;" th:text="${profile.about}">Bio</p>
+            </div>
+            <div>
+                <a th:href="@{/profile/edit}" class="btn btn-outline">Edit Profile</a>
+            </div>
+        </div>
+
+        <!-- Saved Addresses -->
+        <div class="card">
+            <h3 style="margin-bottom: 16px;">My Delivery Addresses</h3>
+
+            <div th:if="${#lists.isEmpty(profile.addresses)}" style="color: #878787; margin-bottom: 16px;">
+                No addresses saved yet.
+            </div>
+
+            <div th:each="addr : ${profile.addresses}" style="border: 1px solid var(--border); border-radius: 4px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p><strong th:text="${addr.houseNumber} + ', ' + ${addr.streetName}"></strong></p>
+                    <p style="color: #666; font-size: 0.9rem;" th:text="${addr.colonyName} != null ? ${addr.colonyName} + ', ' + ${addr.city} + ', ' + ${addr.state} + ' - ' + ${addr.pincode} : ${addr.city} + ', ' + ${addr.state} + ' - ' + ${addr.pincode}"></p>
+                </div>
+                <form th:action="@{'/profile/addresses/delete/' + ${addr.addressId}}" method="post" onsubmit="return confirm('Delete this address?')">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+
+            <h4 style="margin: 24px 0 12px;">+ Add New Address</h4>
+            <form th:action="@{/profile/addresses/add}" th:object="${newAddress}" method="post">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label>House / Flat No *</label>
+                        <input type="text" th:field="*{houseNumber}" class="form-control" placeholder="e.g. Flat 402" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Street Name *</label>
+                        <input type="text" th:field="*{streetName}" class="form-control" placeholder="e.g. MG Road" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label>Colony / Landmark</label>
+                        <input type="text" th:field="*{colonyName}" class="form-control" placeholder="e.g. Indiranagar">
+                    </div>
+                    <div class="form-group">
+                        <label>City *</label>
+                        <input type="text" th:field="*{city}" class="form-control" placeholder="e.g. Bengaluru" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group">
+                        <label>State *</label>
+                        <input type="text" th:field="*{state}" class="form-control" placeholder="e.g. Karnataka" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Pincode *</label>
+                        <input type="text" th:field="*{pincode}" class="form-control" placeholder="e.g. 560038" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Address</button>
+            </form>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

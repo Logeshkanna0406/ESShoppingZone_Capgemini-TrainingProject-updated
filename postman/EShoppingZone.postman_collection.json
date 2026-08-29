@@ -1,0 +1,309 @@
+{
+  "info": {
+    "name": "EShoppingZone Microservices API Collection",
+    "description": "Complete REST API collection for all 7 EShoppingZone microservices",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "profileServiceUrl", "value": "http://localhost:8081" },
+    { "key": "productServiceUrl", "value": "http://localhost:8082" },
+    { "key": "cartServiceUrl", "value": "http://localhost:8083" },
+    { "key": "orderServiceUrl", "value": "http://localhost:8084" },
+    { "key": "walletServiceUrl", "value": "http://localhost:8085" },
+    { "key": "notificationServiceUrl", "value": "http://localhost:8086" },
+    { "key": "jwtToken", "value": "" },
+    { "key": "customerId", "value": "1" },
+    { "key": "merchantId", "value": "3" },
+    { "key": "adminId", "value": "4" },
+    { "key": "deliveryAgentId", "value": "5" },
+    { "key": "productId", "value": "1" },
+    { "key": "orderId", "value": "1" },
+    { "key": "walletId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"fullName\": \"New User\",\n  \"email\": \"newuser@example.com\",\n  \"mobileNumber\": \"9876543299\",\n  \"role\": \"CUSTOMER\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/auth/register", "host": ["{{profileServiceUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"customer1@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/auth/login", "host": ["{{profileServiceUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Profile",
+      "item": [
+        {
+          "name": "Get Profile by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}", "host": ["{{profileServiceUrl}}"], "path": ["api", "profiles", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Add Address to Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"houseNumber\": \"Flat 502\",\n  \"streetName\": \"Brigade Road\",\n  \"colonyName\": \"Central\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"pincode\": \"560001\"\n}"
+            },
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}/addresses", "host": ["{{profileServiceUrl}}"], "path": ["api", "profiles", "{{customerId}}", "addresses"] }
+          }
+        },
+        {
+          "name": "Get Addresses",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/{{customerId}}/addresses", "host": ["{{profileServiceUrl}}"], "path": ["api", "profiles", "{{customerId}}", "addresses"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products", "host": ["{{productServiceUrl}}"], "path": ["api", "products"] }
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products/{{productId}}", "host": ["{{productServiceUrl}}"], "path": ["api", "products", "{{productId}}"] }
+          }
+        },
+        {
+          "name": "Search Products (Case-Insensitive Partial Match)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{productServiceUrl}}/api/products/search?query=phone",
+              "host": ["{{productServiceUrl}}"],
+              "path": ["api", "products", "search"],
+              "query": [{ "key": "query", "value": "phone" }]
+            }
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{productServiceUrl}}/api/products/category/Electronics", "host": ["{{productServiceUrl}}"], "path": ["api", "products", "category", "Electronics"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Cart",
+      "item": [
+        {
+          "name": "Get Customer Cart",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}", "host": ["{{cartServiceUrl}}"], "path": ["api", "carts", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Add Item to Cart",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantity\": 2\n}"
+            },
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/items", "host": ["{{cartServiceUrl}}"], "path": ["api", "carts", "{{customerId}}", "items"] }
+          }
+        },
+        {
+          "name": "Update Item Quantity",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": 3\n}"
+            },
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/items/1", "host": ["{{cartServiceUrl}}"], "path": ["api", "carts", "{{customerId}}", "items", "1"] }
+          }
+        },
+        {
+          "name": "Clear Cart",
+          "request": {
+            "method": "DELETE",
+            "url": { "raw": "{{cartServiceUrl}}/api/carts/{{customerId}}/clear", "host": ["{{cartServiceUrl}}"], "path": ["api", "carts", "{{customerId}}", "clear"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Wallet",
+      "item": [
+        {
+          "name": "Add Money to Customer Wallet",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50000.00\n}"
+            },
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/customer/{{customerId}}/add-money", "host": ["{{walletServiceUrl}}"], "path": ["api", "wallets", "customer", "{{customerId}}", "add-money"] }
+          }
+        },
+        {
+          "name": "Get Customer Wallet",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/customer/{{customerId}}", "host": ["{{walletServiceUrl}}"], "path": ["api", "wallets", "customer", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Get Customer Statements",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/customer/{{customerId}}/statements", "host": ["{{walletServiceUrl}}"], "path": ["api", "wallets", "customer", "{{customerId}}", "statements"] }
+          }
+        },
+        {
+          "name": "Get Merchant Wallet",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/merchant/{{merchantId}}", "host": ["{{walletServiceUrl}}"], "path": ["api", "wallets", "merchant", "{{merchantId}}"] }
+          }
+        },
+        {
+          "name": "Merchant Withdraw Money",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 5000.00\n}"
+            },
+            "url": { "raw": "{{walletServiceUrl}}/api/wallets/merchant/{{merchantId}}/withdraw", "host": ["{{walletServiceUrl}}"], "path": ["api", "wallets", "merchant", "{{merchantId}}", "withdraw"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Orders",
+      "item": [
+        {
+          "name": "Place Order (Checkout with Wallet / COD)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"paymentMode\": \"WALLET\",\n  \"address\": {\n    \"fullName\": \"Rahul Sharma\",\n    \"mobileNumber\": \"9876543210\",\n    \"houseNumber\": \"402\",\n    \"streetName\": \"MG Road\",\n    \"colonyName\": \"Indiranagar\",\n    \"city\": \"Bengaluru\",\n    \"state\": \"Karnataka\",\n    \"pincode\": \"560038\"\n  }\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/api/orders", "host": ["{{orderServiceUrl}}"], "path": ["api", "orders"] }
+          }
+        },
+        {
+          "name": "Get Customer Orders",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/customer/{{customerId}}", "host": ["{{orderServiceUrl}}"], "path": ["api", "orders", "customer", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Get Order By ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/{{orderId}}", "host": ["{{orderServiceUrl}}"], "path": ["api", "orders", "{{orderId}}"] }
+          }
+        },
+        {
+          "name": "Cancel Order (Before Shipped)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{orderServiceUrl}}/api/orders/{{orderId}}/cancel?customerId={{customerId}}",
+              "host": ["{{orderServiceUrl}}"],
+              "path": ["api", "orders", "{{orderId}}", "cancel"],
+              "query": [{ "key": "customerId", "value": "{{customerId}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Admin & Delivery",
+      "item": [
+        {
+          "name": "Admin: Get All Users",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{profileServiceUrl}}/api/profiles/admin/users", "host": ["{{profileServiceUrl}}"], "path": ["api", "profiles", "admin", "users"] }
+          }
+        },
+        {
+          "name": "Admin: Assign Delivery Agent",
+          "request": {
+            "method": "POST",
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/admin/{{orderId}}/assign/{{deliveryAgentId}}", "host": ["{{orderServiceUrl}}"], "path": ["api", "orders", "admin", "{{orderId}}", "assign", "{{deliveryAgentId}}"] }
+          }
+        },
+        {
+          "name": "Delivery Agent: Update Status (SHIPPED / DELIVERED)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderStatus\": \"SHIPPED\",\n  \"deliveryAgentId\": 5\n}"
+            },
+            "url": { "raw": "{{orderServiceUrl}}/api/orders/{{orderId}}/status", "host": ["{{orderServiceUrl}}"], "path": ["api", "orders", "{{orderId}}", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Notifications",
+      "item": [
+        {
+          "name": "Get Customer Notifications",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{notificationServiceUrl}}/api/notifications/customer/{{customerId}}", "host": ["{{notificationServiceUrl}}"], "path": ["api", "notifications", "customer", "{{customerId}}"] }
+          }
+        },
+        {
+          "name": "Mark All Notifications As Read",
+          "request": {
+            "method": "PUT",
+            "url": { "raw": "{{notificationServiceUrl}}/api/notifications/customer/{{customerId}}/read-all", "host": ["{{notificationServiceUrl}}"], "path": ["api", "notifications", "customer", "{{customerId}}", "read-all"] }
+          }
+        }
+      ]
+    }
+  ]
+}

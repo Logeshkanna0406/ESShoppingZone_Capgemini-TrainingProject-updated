@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar" style="background-color: #1a237e;">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/admin}">
+                <span>🛡️ EShoppingZone Admin</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/admin}" style="color: #ffd700; font-weight: bold;">Dashboard</a></li>
+                <li><a th:href="@{/wallet}">💰 Admin Wallet</a></li>
+                <li><a th:href="@{/home}">Shop Frontend</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 style="margin: 0;">Administrator Control Center</h2>
+            <a th:href="@{/wallet}" class="btn btn-primary" style="background-color: #ff9800; border: none;">💰 Open Full Wallet Ledger</a>
+        </div>
+
+        <!-- Section 1: Platform Revenue & Admin E-Wallet Overview -->
+        <div class="card" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; margin-bottom: 24px; padding: 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+                <div>
+                    <span style="background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600;">Admin Platform E-Wallet</span>
+                    <h1 style="color: #ffd700; margin: 10px 0 6px 0; font-size: 2.6rem;" th:text="${wallet != null ? '₹' + #numbers.formatDecimal(wallet.balance, 1, 2) : '₹0.00'}">₹0.00</h1>
+                    <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">
+                        Automated Delivery Split: <strong>90% Merchant</strong> | <strong>5% Delivery Agent</strong> | <strong style="color: #ffd700;">5% Admin Platform Fee</strong>
+                    </p>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <a th:href="@{/wallet}" class="btn btn-secondary" style="font-size: 0.95rem; padding: 10px 18px; font-weight: 600;">View Wallet Statements &rarr;</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 1.5: Platform Commission Statements -->
+        <div class="card" th:if="${statements != null and not #lists.isEmpty(statements)}" style="margin-bottom: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h3 style="margin: 0;">Recent Platform Fee Credits (5% per Delivered Order)</h3>
+                <span class="badge" style="background-color: #388e3c;" th:text="${statements.size()} + ' Credits Recorded'">1 Credits</span>
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Order / Remarks</th>
+                        <th>Platform Fee Earned (5%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="stmt : ${statements}">
+                        <td style="font-size: 0.85rem; color: #555;" th:text="${#temporals.format(stmt.dateTime, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td><span class="badge" style="background-color: #2e7d32;" th:text="${stmt.transactionType}">ADMIN_PLATFORM_FEE</span></td>
+                        <td>
+                            <strong th:if="${stmt.orderId}" th:text="'Order #' + ${stmt.orderId}">Order #1</strong>
+                            <span style="color: #666; font-size: 0.85rem;" th:text="' - ' + ${stmt.transactionRemarks}">Remarks</span>
+                        </td>
+                        <td style="font-weight: 700; color: #2e7d32; font-size: 1rem;" th:text="'+ ₹' + ${#numbers.formatDecimal(stmt.amount, 1, 2)}">+ ₹0.00</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 2: User Management -->
+        <div class="card">
+            <h3>User Management</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="'#' + ${u.profileId}">#1</td>
+                        <td>
+                            <strong th:text="${u.fullName}">Name</strong>
+                            <div style="font-size: 0.8rem; color: #878787;" th:text="'@' + ${u.username}"></div>
+                        </td>
+                        <td th:text="${u.email}">email</td>
+                        <td><span class="badge" style="background-color: #5c6bc0;" th:text="${u.role}">ROLE</span></td>
+                        <td>
+                            <span class="badge" th:style="${u.active ? 'background-color: #388e3c;' : 'background-color: #d32f2f;'}" th:text="${u.active ? 'ACTIVE' : 'BLOCKED'}">ACTIVE</span>
+                        </td>
+                        <td>
+                            <form th:if="${u.role != 'ADMIN'}" th:action="@{'/admin/users/' + ${u.profileId} + '/toggle-active'}" method="post">
+                                <input type="hidden" name="active" th:value="${!u.active}">
+                                <button type="submit" class="btn btn-sm" th:classappend="${u.active ? 'btn-danger' : 'btn-primary'}" th:text="${u.active ? 'Block User' : 'Unblock User'}">Action</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 3: Order Management & Delivery Assignment -->
+        <div class="card">
+            <h3>All Orders & Delivery Assignment</h3>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Amount</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Delivery Agent</th>
+                        <th>Assign Agent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="ord : ${orders}">
+                        <td th:text="'#' + ${ord.orderId}">#1</td>
+                        <td style="font-size: 0.85rem;" th:text="${#temporals.format(ord.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</td>
+                        <td style="font-weight: 700;" th:text="'₹' + ${#numbers.formatDecimal(ord.totalAmount, 1, 2)}">₹0.00</td>
+                        <td th:text="${ord.paymentMode} + ' (' + ${ord.paymentStatus} + ')'">WALLET</td>
+                        <td><span class="badge" th:text="${ord.orderStatus}">ORDERED</span></td>
+                        <td th:text="${ord.deliveryAgentId != null ? 'Agent #' + ord.deliveryAgentId : 'Unassigned'}">Unassigned</td>
+                        <td>
+                            <form th:action="@{'/admin/orders/' + ${ord.orderId} + '/assign'}" method="post" style="display: flex; gap: 6px;">
+                                <select name="deliveryAgentId" class="form-control" style="padding: 2px 6px; font-size: 0.85rem; width: auto;">
+                                    <option th:each="agent : ${deliveryAgents}" th:value="${agent.profileId}" th:text="${agent.fullName} + ' (#' + ${agent.profileId} + ')'" th:selected="${agent.profileId == ord.deliveryAgentId}"></option>
+                                </select>
+                                <button type="submit" class="btn btn-primary btn-sm">Assign</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Section 3: Manage Products -->
+        <div class="card">
+            <h3>Manage Products & Inventory</h3>
+            <div th:if="${param.notified}" style="background-color: #e8f5e9; color: #2e7d32; padding: 10px 14px; border-radius: 6px; margin-bottom: 15px; font-weight: 500;">
+                📢 Low stock warning notification has been successfully sent to the merchant!
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock Inventory</th>
+                        <th>Merchant</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${products}">
+                        <td th:text="'#' + ${p.productId}">#1</td>
+                        <td th:text="${p.productName}">Product</td>
+                        <td th:text="${p.category}">Category</td>
+                        <td style="font-weight: 600;" th:text="'₹' + ${#numbers.formatDecimal(p.price, 1, 2)}">₹0.00</td>
+                        <td>
+                            <span th:if="${p.stockQuantity > 5}" class="badge" style="background-color: #2e7d32;" th:text="${p.stockQuantity} + ' in stock'">10 in stock</span>
+                            <span th:if="${p.stockQuantity > 0 and p.stockQuantity <= 5}" class="badge" style="background-color: #f57c00;" th:text="${p.stockQuantity} + ' LOW STOCK'">2 LOW STOCK</span>
+                            <span th:if="${p.stockQuantity <= 0}" class="badge" style="background-color: #d32f2f;">OUT OF STOCK</span>
+                        </td>
+                        <td th:text="'Merchant #' + ${p.merchantId}">Merchant #1</td>
+                        <td><span class="badge" th:style="${p.active ? 'background-color: #388e3c;' : 'background-color: #d32f2f;'}" th:text="${p.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span></td>
+                        <td style="display: flex; gap: 6px; align-items: center;">
+                            <form th:if="${p.stockQuantity <= 5 and p.active}" th:action="@{'/admin/products/' + ${p.productId} + '/notify-stock'}" method="post">
+                                <input type="hidden" name="merchantId" th:value="${p.merchantId}">
+                                <input type="hidden" name="productName" th:value="${p.productName}">
+                                <input type="hidden" name="stock" th:value="${p.stockQuantity}">
+                                <button type="submit" class="btn btn-warning btn-sm" style="background-color: #ff9800; color: white; padding: 3px 8px; font-size: 11px; border: none; border-radius: 4px; cursor: pointer;">📢 Notify Merchant</button>
+                            </form>
+                            <form th:if="${p.active}" th:action="@{'/admin/products/' + ${p.productId} + '/delete'}" method="post" onsubmit="return confirm('Deactivate this product?')">
+                                <button type="submit" class="btn btn-danger btn-sm">Deactivate</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

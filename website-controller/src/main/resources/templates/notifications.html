@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications Center – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/orders}">Orders</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 800px;">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;">
+                <h2>Notifications Center</h2>
+                <form th:action="@{/notifications/read-all}" method="post">
+                    <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+                </form>
+            </div>
+
+            <div th:if="${#lists.isEmpty(notifications)}" style="text-align: center; color: #878787; padding: 40px;">
+                <div style="font-size: 2.5rem; margin-bottom: 10px;">🔔</div>
+                <h3>No notifications yet</h3>
+                <p>We'll notify you here about your order updates, payments, and refunds.</p>
+            </div>
+
+            <div th:each="n : ${notifications}" style="border-bottom: 1px solid var(--border); padding: 14px 0; display: flex; justify-content: space-between; align-items: center;" th:styleappend="${!n.isRead} ? 'background-color: #f0f7ff; padding-left: 12px; border-radius: 4px; margin-bottom: 6px;' : ''">
+                <div>
+                    <div>
+                        <span class="badge" style="background-color: #2874f0;" th:text="${n.type}">EVENT</span>
+                        <span style="font-size: 0.8rem; color: #878787; margin-left: 8px;" th:text="${#temporals.format(n.createdAt, 'dd-MMM-yyyy HH:mm')}">Time</span>
+                    </div>
+                    <p style="margin-top: 6px; font-weight: 500;" th:text="${n.message}">Notification message</p>
+                </div>
+                <div th:if="${!n.isRead}">
+                    <form th:action="@{'/notifications/' + ${n.notificationId} + '/read'}" method="post">
+                        <button type="submit" class="btn btn-outline btn-sm">Mark Read</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

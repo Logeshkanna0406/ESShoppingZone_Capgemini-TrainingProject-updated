@@ -1,0 +1,40 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: website-controller
+  thymeleaf:
+    cache: false
+    mode: HTML
+    encoding: UTF-8
+  security:
+    oauth2:
+      client:
+        registration:
+          github:
+            client-id: ${GITHUB_CLIENT_ID:dummy-client-id}
+            client-secret: ${GITHUB_CLIENT_SECRET:dummy-client-secret}
+            scope: read:user,user:email
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+
+services:
+  profile-service:
+    url: ${PROFILE_SERVICE_URL:http://localhost:8081}
+  product-service:
+    url: ${PRODUCT_SERVICE_URL:http://localhost:8082}
+  cart-service:
+    url: ${CART_SERVICE_URL:http://localhost:8083}
+  order-service:
+    url: ${ORDER_SERVICE_URL:http://localhost:8084}
+  wallet-service:
+    url: ${WALLET_SERVICE_URL:http://localhost:8085}
+  notification-service:
+    url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+
+jwt:
+  secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+
+logging:
+  level:
+    com.eshoppingzone.web: INFO
