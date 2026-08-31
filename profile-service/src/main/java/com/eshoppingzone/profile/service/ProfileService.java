@@ -17,7 +17,11 @@ public interface ProfileService {
     void deleteProfile(Long id);
 
     AddressDto addAddress(Long profileId, AddressDto addressDto);
+    AddressDto updateAddress(Long addressId, AddressDto addressDto);
     List<AddressDto> getAddressesByProfileId(Long profileId);
     List<AddressDto> getAddressesByCustomerId(Long customerId);
     void deleteAddress(Long addressId);
+
+    void changePassword(Long profileId, ChangePasswordRequest request);
+    void updateApprovalStatus(Long profileId, String status);
 }

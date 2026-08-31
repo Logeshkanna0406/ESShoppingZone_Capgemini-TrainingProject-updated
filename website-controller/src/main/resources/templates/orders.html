@@ -39,9 +39,7 @@
                         <strong>Order #<span th:text="${order.orderId}">1001</span></strong>
                         <span style="color: #878787; font-size: 0.85rem; margin-left: 10px;" th:text="${#temporals.format(order.orderDate, 'dd-MMM-yyyy HH:mm')}">Date</span>
                     </div>
-                    <div>
-                        <span class="badge" th:style="${order.orderStatus == 'DELIVERED' ? 'background-color: #388e3c;' : (order.orderStatus == 'CANCELED' ? 'background-color: #d32f2f;' : 'background-color: #2874f0;')}" th:text="${order.orderStatus}">ORDERED</span>
-                    </div>
+                        <span class="badge" th:style="${order.orderStatus == 'DELIVERED' ? 'background-color: #388e3c;' : (order.orderStatus == 'RETURNED' ? 'background-color: #6a1b9a;' : (order.orderStatus == 'RETURN_REQUESTED' ? 'background-color: #e65100;' : (order.orderStatus == 'CANCELED' ? 'background-color: #d32f2f;' : 'background-color: #2874f0;')))}" th:text="${order.orderStatus == 'RETURN_REQUESTED' ? 'RETURN REQUESTED' : (order.orderStatus == 'RETURNED' ? 'ORDER RETURNED' : order.orderStatus)}">ORDERED</span>
                 </div>
 
                 <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -49,8 +47,9 @@
                         <p style="font-size: 0.9rem; color: #555;">Items: <span th:text="${#lists.size(order.items)}">1</span> | Payment: <span th:text="${order.paymentMode}">WALLET</span> (<span th:text="${order.paymentStatus}">SUCCESS</span>)</p>
                         <p style="font-weight: 700; font-size: 1.15rem; color: #2874f0; margin-top: 4px;" th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}">₹0.00</p>
                     </div>
-                    <div>
-                        <a th:href="@{'/orders/' + ${order.orderId}}" class="btn btn-outline btn-sm">View Order Details & Track</a>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <a th:href="@{'/orders/' + ${order.orderId} + '/invoice'}" target="_blank" class="btn btn-outline btn-sm" style="color: #2874f0; border-color: #2874f0;">🧾 Invoice</a>
+                        <a th:href="@{'/orders/' + ${order.orderId}}" class="btn btn-primary btn-sm">Track & Details</a>
                     </div>
                 </div>
             </div>

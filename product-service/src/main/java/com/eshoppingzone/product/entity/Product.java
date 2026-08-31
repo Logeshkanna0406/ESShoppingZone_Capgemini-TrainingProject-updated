@@ -38,16 +38,16 @@ public class Product {
     @Column(nullable = false, length = 100)
     private String manufacturer;
 
-    @Column(nullable = false, length = 500)
+    @Column(columnDefinition = "TEXT")
     private String image;
 
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal price;
 
-    @Column(nullable = false, length = 2000)
+    @Column(columnDefinition = "TEXT")
     private String description;
 
-    @Column(length = 2000)
+    @Column(columnDefinition = "TEXT")
     private String specification;
 
     @Column(nullable = false)

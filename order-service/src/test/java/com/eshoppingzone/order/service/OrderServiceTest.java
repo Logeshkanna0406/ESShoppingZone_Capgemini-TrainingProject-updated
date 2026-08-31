@@ -2,6 +2,7 @@ package com.eshoppingzone.order.service;
 
 import com.eshoppingzone.order.client.CartServiceClient;
 import com.eshoppingzone.order.client.OrderClientDtos;
+import com.eshoppingzone.order.client.ProductServiceClient;
 import com.eshoppingzone.order.client.WalletServiceClient;
 import com.eshoppingzone.order.dto.*;
 import com.eshoppingzone.order.entity.*;
@@ -42,7 +43,13 @@ class OrderServiceTest {
     private CartServiceClient cartServiceClient;
 
     @Mock
+    private ProductServiceClient productServiceClient;
+
+    @Mock
     private WalletServiceClient walletServiceClient;
+
+    @Mock
+    private com.eshoppingzone.order.client.ProfileServiceClient profileServiceClient;
 
     @Mock
     private OrderEventPublisher eventPublisher;
@@ -153,5 +160,27 @@ class OrderServiceTest {
         when(orderRepository.findById(501L)).thenReturn(Optional.of(sampleOrder));
 
         assertThrows(InvalidOrderException.class, () -> orderService.cancelOrder(501L, 10L, false));
+    }
+
+    @Test
+    @DisplayName("Auto-assign delivery agent round-robin when available")
+    void createOrder_AutoAssignDeliveryAgent() {
+        when(cartServiceClient.getCartByCustomerId(10L)).thenReturn(cartDto);
+        when(orderRepository.save(any(Order.class))).thenAnswer(inv -> {
+            Order o = inv.getArgument(0);
+            if (o.getOrderId() == null) o.setOrderId(501L);
+            return o;
+        });
+        when(walletServiceClient.pay(any())).thenReturn(OrderClientDtos.PaymentResponseDto.builder().success(true).build());
+        when(profileServiceClient.getProfilesByRole("DELIVERY_AGENT")).thenReturn(List.of(
+                OrderClientDtos.ProfileResponseDto.builder().profileId(55L).fullName("Agent 1").build(),
+                OrderClientDtos.ProfileResponseDto.builder().profileId(56L).fullName("Agent 2").build()
+        ));
+
+        OrderDto result = orderService.createOrder(createOrderRequest);
+
+        assertNotNull(result);
+        assertNotNull(result.getDeliveryAgentId());
+        assertTrue(result.getDeliveryAgentId() == 55L || result.getDeliveryAgentId() == 56L);
     }
 }

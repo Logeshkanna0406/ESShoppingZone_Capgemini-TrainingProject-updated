@@ -59,19 +59,97 @@
                     <span th:if="${product.stockQuantity <= 0}" class="badge" style="background-color: #d32f2f; font-size: 13px; padding: 6px 12px;">Currently Out of Stock</span>
                 </div>
 
-                <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-                    <input type="hidden" name="productId" th:value="${product.productId}">
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                        <label for="qty" style="font-weight: 600; font-size: 1rem;">Quantity:</label>
-                        <input type="number" id="qty" name="quantity" value="1" min="1" th:max="${product.stockQuantity}" class="form-control" style="width: 80px; padding: 8px; font-size: 1.1rem; font-weight: bold; text-align: center;">
-                        <span style="font-size: 0.85rem; color: #666;" th:text="'(Max: ' + ${product.stockQuantity} + ' available)'"></span>
-                    </div>
-                    <button type="submit" class="btn btn-secondary" style="padding: 12px 32px; font-size: 1.1rem; font-weight: bold;">🛒 Add to Cart</button>
-                </form>
+                <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 10px;">
+                    <form th:if="${product.stockQuantity > 0}" th:action="@{/cart/add}" method="post" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
+                        <input type="hidden" name="productId" th:value="${product.productId}">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <label for="qty" style="font-weight: 600; font-size: 1rem;">Quantity:</label>
+                            <input type="number" id="qty" name="quantity" value="1" min="1" th:max="${product.stockQuantity}" class="form-control" style="width: 80px; padding: 8px; font-size: 1.1rem; font-weight: bold; text-align: center;">
+                            <span style="font-size: 0.85rem; color: #666;" th:text="'(Max: ' + ${product.stockQuantity} + ' available)'"></span>
+                        </div>
+                        <button type="submit" class="btn btn-secondary" style="padding: 12px 28px; font-size: 1.05rem; font-weight: bold;">🛒 Add to Cart</button>
+                    </form>
 
-                <div th:if="${product.stockQuantity <= 0}" style="background-color: #ffebee; border: 1px solid #ffcdd2; color: #c62828; padding: 14px 18px; border-radius: 6px; font-weight: 600;">
+                    <form th:action="@{'/wishlist/add/' + ${product.productId}}" method="post" style="display: inline-block;">
+                        <button type="submit" class="btn" style="padding: 12px 24px; font-size: 1.05rem; font-weight: 600; border: 2px solid #e91e63; color: #e91e63; background: #fff; border-radius: 4px; cursor: pointer;">
+                            ❤️ Add to Wishlist
+                        </button>
+                    </form>
+                </div>
+
+                <div th:if="${product.stockQuantity <= 0}" style="background-color: #ffebee; border: 1px solid #ffcdd2; color: #c62828; padding: 14px 18px; border-radius: 6px; font-weight: 600; margin-top: 16px;">
                     ⚠️ This item is currently unavailable and out of stock. Please check back later or explore similar products below.
                 </div>
+            </div>
+        </div>
+
+        <!-- Customer Reviews & Ratings Section -->
+        <div class="card" style="margin-top: 30px; padding: 24px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f0f0; padding-bottom: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h2 style="margin: 0; font-size: 1.5rem;">⭐ Customer Ratings & Reviews</h2>
+                    <p style="margin: 6px 0 0; color: #666;" th:text="'Overall rating ' + ${reviewsSummary.averageRating} + ' out of 5 based on ' + ${reviewsSummary.totalReviews} + ' customer reviews'"></p>
+                </div>
+                <div style="background: #e8f5e9; border: 1px solid #c8e6c9; border-radius: 8px; padding: 12px 20px; text-align: center;">
+                    <div style="font-size: 1.8rem; font-weight: bold; color: #2e7d32;" th:text="${reviewsSummary.averageRating} + ' ★'">4.5 ★</div>
+                    <div style="font-size: 0.85rem; color: #388e3c; font-weight: 600;">Verified Customer Score</div>
+                </div>
+            </div>
+
+            <!-- Write a Review Form (For Authenticated Customers) -->
+            <div class="card" style="background: #fbfbfb; border: 1px solid #e0e0e0; margin-bottom: 24px; padding: 20px;">
+                <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: 12px;">✍️ Write a Product Review</h3>
+                <form th:action="@{/reviews/add}" method="post">
+                    <input type="hidden" name="productId" th:value="${product.productId}">
+                    <input type="hidden" name="merchantId" th:value="${product.merchantId}">
+                    <input type="hidden" name="productTitle" th:value="${product.productName}">
+                    <div style="display: grid; grid-template-columns: 180px 1fr; gap: 16px; margin-bottom: 14px;">
+                        <div>
+                            <label for="rating" style="display: block; font-weight: 600; margin-bottom: 6px;">Star Rating:</label>
+                            <select id="rating" name="rating" class="form-control" style="width: 100%; padding: 8px; font-size: 1rem; border-radius: 4px;" required>
+                                <option value="5">⭐⭐⭐⭐⭐ (5 - Excellent)</option>
+                                <option value="4">⭐⭐⭐⭐ (4 - Very Good)</option>
+                                <option value="3">⭐⭐⭐ (3 - Good)</option>
+                                <option value="2">⭐⭐ (2 - Fair)</option>
+                                <option value="1">⭐ (1 - Poor)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reviewTitle" style="display: block; font-weight: 600; margin-bottom: 6px;">Headline / Title:</label>
+                            <input type="text" id="reviewTitle" name="title" placeholder="e.g. Outstanding quality and battery life!" class="form-control" style="width: 100%; padding: 8px; font-size: 1rem; border-radius: 4px;" required>
+                        </div>
+                    </div>
+                    <div style="margin-bottom: 14px;">
+                        <label for="comment" style="display: block; font-weight: 600; margin-bottom: 6px;">Detailed Feedback:</label>
+                        <textarea id="comment" name="comment" rows="3" placeholder="Share what you liked, disliked, and why you recommend this product..." class="form-control" style="width: 100%; padding: 10px; font-size: 0.95rem; border-radius: 4px;" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="padding: 10px 24px; font-weight: bold; font-size: 1rem;">Submit Review</button>
+                </form>
+            </div>
+
+            <!-- Existing Reviews List -->
+            <div th:if="${not #lists.isEmpty(reviewsList)}">
+                <div th:each="rev : ${reviewsList}" style="border-bottom: 1px solid #eee; padding: 16px 0;">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                        <span class="badge" style="background-color: #388e3c; color: white; padding: 4px 8px; border-radius: 4px; font-weight: bold;" th:text="${rev.rating} + ' ★'">5 ★</span>
+                        <strong style="font-size: 1.05rem;" th:text="${rev.title}">Great purchase</strong>
+                        <span style="color: #888; font-size: 0.85rem;" th:text="${#temporals.format(rev.createdAt, 'dd MMM yyyy')}">2026-08-29</span>
+                    </div>
+                    <p style="margin: 6px 0; color: #444; line-height: 1.5;" th:text="${rev.comment}">Review content</p>
+                    <div style="font-size: 0.85rem; color: #666;">
+                        By <span style="font-weight: 600;" th:text="${rev.customerName}">Customer</span> <span class="badge" style="background: #e8f5e9; color: #2e7d32; font-size: 11px;">✓ Verified Buyer</span>
+                    </div>
+
+                    <!-- Merchant Response if any -->
+                    <div th:if="${rev.merchantReply != null}" style="background: #f0f7ff; border-left: 4px solid #2196f3; padding: 10px 14px; margin-top: 10px; border-radius: 0 4px 4px 0;">
+                        <strong style="color: #1976d2; font-size: 0.9rem;">🏪 Merchant Response:</strong>
+                        <p style="margin: 4px 0 0; color: #333; font-size: 0.9rem;" th:text="${rev.merchantReply}">Thank you for your feedback!</p>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${#lists.isEmpty(reviewsList)}" style="text-align: center; padding: 30px; color: #888;">
+                <p style="font-size: 1.1rem; margin-bottom: 8px;">No reviews yet for this product.</p>
+                <p style="font-size: 0.9rem;">Be the first to review this product and help other shoppers make their choice!</p>
             </div>
         </div>
 

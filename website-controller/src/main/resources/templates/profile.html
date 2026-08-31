@@ -95,6 +95,35 @@
                 <button type="submit" class="btn btn-primary">Save Address</button>
             </form>
         </div>
+
+        <!-- Section: Change Password & Security -->
+        <div class="card" style="margin-top: 20px;">
+            <h3 style="margin-bottom: 16px;">🔐 Security & Change Password</h3>
+            <form th:action="@{/profile/change-password}" method="post" style="max-width: 480px;">
+                <div class="form-group">
+                    <label>Current Password *</label>
+                    <input type="password" name="currentPassword" class="form-control" placeholder="Enter current password" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password *</label>
+                    <input type="password" name="newPassword" class="form-control" placeholder="Enter new password (min 6 characters)" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="margin-top: 8px;">Update Password</button>
+            </form>
+        </div>
+
+        <!-- Section: Helpdesk & Support -->
+        <div class="card" style="margin-top: 20px; background: #e3f2fd; border-left: 4px solid #1976d2;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h3 style="margin: 0; color: #0d47a1;">🎧 Need Help or Have Inquiries?</h3>
+                    <p style="margin: 4px 0 0; color: #555;">Submit a support ticket to our 24/7 dedicated customer care team.</p>
+                </div>
+                <a th:href="@{/support}" class="btn btn-primary" style="background-color: #1976d2; border: none; font-weight: bold;">
+                    Open Helpdesk Tickets &rarr;
+                </a>
+            </div>
+        </div>
     </main>
 
     <footer>

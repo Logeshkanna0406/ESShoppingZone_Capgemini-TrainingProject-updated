@@ -89,11 +89,9 @@ class WalletServiceTest {
     }
 
     @Test
-    @DisplayName("Process Multi-Merchant Payment - Debits Customer and Credits Multiple Merchants")
+    @DisplayName("Process Payment - Debits Customer Wallet")
     void processPayment_MultiMerchant_Success() {
         when(walletRepository.findByOwnerIdAndOwnerType(10L, OwnerType.CUSTOMER)).thenReturn(Optional.of(customerWallet));
-        when(walletRepository.findByOwnerIdAndOwnerType(101L, OwnerType.MERCHANT)).thenReturn(Optional.of(merchantAWallet));
-        when(walletRepository.findByOwnerIdAndOwnerType(102L, OwnerType.MERCHANT)).thenReturn(Optional.of(merchantBWallet));
         when(walletRepository.save(any(Wallet.class))).thenAnswer(inv -> inv.getArgument(0));
 
         PaymentRequest paymentRequest = PaymentRequest.builder()
@@ -110,8 +108,37 @@ class WalletServiceTest {
 
         assertTrue(response.isSuccess());
         assertEquals(new BigDecimal("1500.00"), customerWallet.getBalance()); // 5000 - 3500
-        assertEquals(new BigDecimal("2500.00"), merchantAWallet.getBalance()); // 1000 + 1500
-        assertEquals(new BigDecimal("4000.00"), merchantBWallet.getBalance()); // 2000 + 2000
+        verify(statementRepository, times(1)).save(any(Statement.class));
+        verify(eventPublisher, times(1)).publishEvent(eq("payment.success"), any());
+    }
+
+    @Test
+    @DisplayName("Settle Delivery - Credits Merchants and Delivery Agent")
+    void settleDelivery_Success() {
+        when(walletRepository.findByOwnerIdAndOwnerType(101L, OwnerType.MERCHANT)).thenReturn(Optional.of(merchantAWallet));
+        when(walletRepository.findByOwnerIdAndOwnerType(102L, OwnerType.MERCHANT)).thenReturn(Optional.of(merchantBWallet));
+        Wallet deliveryWallet = Wallet.builder().walletId(4L).ownerId(5L).ownerType(OwnerType.DELIVERY_AGENT).balance(BigDecimal.ZERO).build();
+        Wallet adminWallet = Wallet.builder().walletId(5L).ownerId(4L).ownerType(OwnerType.ADMIN).balance(BigDecimal.ZERO).build();
+        when(walletRepository.findByOwnerIdAndOwnerType(5L, OwnerType.DELIVERY_AGENT)).thenReturn(Optional.of(deliveryWallet));
+        when(walletRepository.findByOwnerIdAndOwnerType(4L, OwnerType.ADMIN)).thenReturn(Optional.of(adminWallet));
+        when(walletRepository.save(any(Wallet.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        DeliverySettlementRequest request = DeliverySettlementRequest.builder()
+                .orderId(501L)
+                .totalAmount(new BigDecimal("3500.00"))
+                .deliveryAgentId(5L)
+                .adminId(4L)
+                .merchantSettlements(List.of(
+                        new MerchantSettlementItem(101L, new BigDecimal("1500.00")),
+                        new MerchantSettlementItem(102L, new BigDecimal("2000.00"))
+                ))
+                .build();
+
+        PaymentResponse response = walletService.settleDelivery(request);
+
+        assertTrue(response.isSuccess());
+        assertEquals(new BigDecimal("2350.00"), merchantAWallet.getBalance()); // 1000 + (1500 * 0.90 = 1350)
+        assertEquals(new BigDecimal("3800.00"), merchantBWallet.getBalance()); // 2000 + (2000 * 0.90 = 1800)
     }
 
     @Test

@@ -88,4 +88,32 @@ public class OrderController {
                                                 @RequestParam(name = "isAdmin", defaultValue = "false") boolean isAdmin) {
         return ResponseEntity.ok(orderService.cancelOrder(id, customerId, isAdmin));
     }
+
+    @GetMapping("/merchant/{merchantId}")
+    @Operation(summary = "Get orders containing items sold by a specific merchant")
+    public ResponseEntity<List<OrderDto>> getOrdersByMerchant(@PathVariable Long merchantId) {
+        return ResponseEntity.ok(orderService.getOrdersByMerchantId(merchantId));
+    }
+
+    @PutMapping("/{id}/accept-delivery")
+    @Operation(summary = "Delivery Agent: Accept assigned delivery order")
+    public ResponseEntity<OrderDto> acceptDelivery(
+            @PathVariable Long id,
+            @RequestParam Long deliveryAgentId) {
+        return ResponseEntity.ok(orderService.acceptDelivery(id, deliveryAgentId));
+    }
+
+    @PutMapping("/{id}/reject-delivery")
+    @Operation(summary = "Delivery Agent: Reject assigned delivery order")
+    public ResponseEntity<OrderDto> rejectDelivery(
+            @PathVariable Long id,
+            @RequestParam Long deliveryAgentId) {
+        return ResponseEntity.ok(orderService.rejectDelivery(id, deliveryAgentId));
+    }
+
+    @GetMapping("/{id}/invoice")
+    @Operation(summary = "Generate and fetch detailed customer invoice for an order")
+    public ResponseEntity<com.eshoppingzone.order.dto.InvoiceDto> getInvoice(@PathVariable Long id) {
+        return ResponseEntity.ok(orderService.getInvoice(id));
+    }
 }

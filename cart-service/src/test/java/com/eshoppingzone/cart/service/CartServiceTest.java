@@ -58,6 +58,7 @@ class CartServiceTest {
                 .productName("Flagship Phone")
                 .price(new BigDecimal("1000.00"))
                 .merchantId(3L)
+                .stockQuantity(50)
                 .active(true)
                 .build();
     }

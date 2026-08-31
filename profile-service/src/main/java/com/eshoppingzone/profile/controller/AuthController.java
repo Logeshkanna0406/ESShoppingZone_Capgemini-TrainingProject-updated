@@ -48,4 +48,25 @@ public class AuthController {
         AuthResponse response = authService.oauthLoginOrCreate(email, name, username, avatarUrl);
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/forgot-password")
+    @Operation(summary = "Request password reset OTP/token")
+    public ResponseEntity<Map<String, Object>> forgotPassword(@Valid @RequestBody com.eshoppingzone.profile.dto.ForgotPasswordRequest request) {
+        String token = authService.forgotPassword(request.getEmail());
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "OTP sent to this email",
+                "resetToken", token
+        ));
+    }
+
+    @PostMapping("/reset-password")
+    @Operation(summary = "Reset password using OTP/token")
+    public ResponseEntity<Map<String, Object>> resetPassword(@Valid @RequestBody com.eshoppingzone.profile.dto.ResetPasswordRequest request) {
+        authService.resetPassword(request.getEmail(), request.getToken(), request.getNewPassword());
+        return ResponseEntity.ok(Map.of(
+                "success", true,
+                "message", "Password has been successfully reset. You can now login."
+        ));
+    }
 }

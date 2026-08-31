@@ -17,12 +17,14 @@ public class CurrentUser {
     public static void set(HttpSession session, AuthResponseDto user) {
         if (session != null) {
             session.setAttribute(SESSION_USER_KEY, user);
+            session.setAttribute("user", UserSession.from(user));
         }
     }
 
     public static void clear(HttpSession session) {
         if (session != null) {
             session.removeAttribute(SESSION_USER_KEY);
+            session.removeAttribute("user");
             session.invalidate();
         }
     }

@@ -22,6 +22,9 @@ public class OrderDto {
     private PaymentStatus paymentStatus;
     private OrderStatus orderStatus;
     private Long deliveryAgentId;
+    private Boolean deliveryAccepted;
+    private String couponCode;
+    private BigDecimal discountAmount;
     private OrderAddressDto address;
     private List<OrderItemDto> items;
 }

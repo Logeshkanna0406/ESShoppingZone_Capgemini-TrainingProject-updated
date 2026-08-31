@@ -102,4 +102,16 @@ public class OrderClientDtos {
         private Long deliveryAgentId;
         private Long adminId;
     }
+
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class ProfileResponseDto {
+        private Long profileId;
+        private String fullName;
+        private String email;
+        private String mobileNumber;
+        private String role;
+    }
 }

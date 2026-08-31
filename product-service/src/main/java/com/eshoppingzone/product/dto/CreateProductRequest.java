@@ -40,5 +40,6 @@ public class CreateProductRequest {
     private Long merchantId;
 
     @Min(value = 0, message = "Stock quantity cannot be negative")
+    @Builder.Default
     private Integer stockQuantity = 0;
 }

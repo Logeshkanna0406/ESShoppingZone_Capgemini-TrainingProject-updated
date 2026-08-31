@@ -22,13 +22,16 @@ public class AuthServiceImpl implements AuthService {
     private final UserProfileRepository profileRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final com.eshoppingzone.profile.service.EmailService emailService;
 
     public AuthServiceImpl(UserProfileRepository profileRepository,
                            PasswordEncoder passwordEncoder,
-                           JwtService jwtService) {
+                           JwtService jwtService,
+                           com.eshoppingzone.profile.service.EmailService emailService) {
         this.profileRepository = profileRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.emailService = emailService;
     }
 
     @Override
@@ -139,5 +142,45 @@ public class AuthServiceImpl implements AuthService {
                 .username(user.getUsername())
                 .email(user.getEmail())
                 .build();
+    }
+
+    @Override
+    @Transactional
+    public String forgotPassword(String email) {
+        UserProfile user = profileRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("No account found with email: " + email));
+
+        // Generate 6-digit OTP / reset token
+        String resetToken = String.valueOf((int) ((Math.random() * 900000) + 100000));
+        user.setResetToken(resetToken);
+        user.setResetTokenExpiry(java.time.LocalDateTime.now().plusMinutes(15));
+        profileRepository.save(user);
+
+        // Send OTP to the user's email address
+        try {
+            emailService.sendPasswordResetEmail(user.getEmail(), user.getFullName(), resetToken);
+        } catch (Exception ignored) {}
+
+        return resetToken;
+    }
+
+    @Override
+    @Transactional
+    public void resetPassword(String email, String token, String newPassword) {
+        UserProfile user = profileRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("No account found with email: " + email));
+
+        if (user.getResetToken() == null || !user.getResetToken().equals(token)) {
+            throw new RuntimeException("Invalid or expired reset token/OTP");
+        }
+
+        if (user.getResetTokenExpiry() != null && user.getResetTokenExpiry().isBefore(java.time.LocalDateTime.now())) {
+            throw new RuntimeException("Reset token/OTP has expired. Please request a new one.");
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setResetToken(null);
+        user.setResetTokenExpiry(null);
+        profileRepository.save(user);
     }
 }

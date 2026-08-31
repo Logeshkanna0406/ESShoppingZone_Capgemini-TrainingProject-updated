@@ -1,0 +1,174 @@
+================================================================================
+          ESHOPPINGZONE - EASY TO UNDERSTAND PROJECT & WORKFLOW GUIDE
+================================================================================
+
+--------------------------------------------------------------------------------
+1. WHAT IS THIS PROJECT? (IN SIMPLE WORDS)
+--------------------------------------------------------------------------------
+EShoppingZone is a complete, modern e-commerce platform (like Amazon or Flipkart). 
+Instead of building everything inside one giant application, it is split into 
+15 independent services called "MICROSERVICES".
+
+Each microservice has its own specific job and its own separate database so that 
+they don't interfere with each other.
+
+
+--------------------------------------------------------------------------------
+2. THE 15 MICROSERVICES & WHAT THEY DO
+--------------------------------------------------------------------------------
+
+1. discovery-service (Port: 8761) - [SERVICE REGISTRY]
+   - Built on Netflix Eureka Server.
+   - Automatically registers all microservices and monitors their health.
+
+2. config-server (Port: 8888) - [CENTRAL CONFIGURATION]
+   - Spring Cloud Config Server that provides centralized properties and settings.
+
+3. api-gateway (Port: 8080) - [API GATEWAY ROUTER]
+   - Spring Cloud Gateway acting as the single entrance point for external traffic.
+   - Dispatches requests dynamically using Eureka discovery.
+
+4. website-controller (Port: 8000) - [FRONTEND WEB PORTAL]
+   - The interactive website UI rendered using HTML5, CSS3, JavaScript & Thymeleaf.
+   - Talks to backend microservices using Spring Cloud OpenFeign.
+
+5. profile-service (Port: 8081 | Database: eshopping_profile) - [USER & AUTH MANAGER]
+   - Manages user registration, login, BCrypt password hashing, JWT security tokens, 
+     roles (Customer, Merchant, Admin, Delivery Agent), and delivery addresses.
+
+6. product-service (Port: 8082 | Database: eshopping_product) - [CATALOG MANAGER]
+   - Stores all products, categories, prices, descriptions, and stock quantities.
+   - Provides search and filtering capabilities.
+
+7. cart-service (Port: 8083 | Database: eshopping_cart) - [SHOPPING CART]
+   - Remembers items a customer adds to their cart.
+   - Verifies real-time price and stock with product-service.
+
+8. order-service (Port: 8084 | Database: eshopping_order) - [ORDER MANAGER]
+   - Handles checkout, creates new orders, and manages order statuses:
+     ORDERED -> SHIPPED -> DELIVERED (or CANCELLED).
+   - Coordinates payment settlement and publishes events to RabbitMQ.
+
+9. wallet-service (Port: 8085 | Database: eshopping_wallet) - [DIGITAL WALLET & LEDGER]
+   - Manages customer e-wallet balances and merchant payouts.
+   - Automatically credits merchants on purchase and issues instant refunds on cancellation.
+
+10. notification-service (Port: 8086 | Database: eshopping_notification) - [ALERTS]
+    - Consumes background events from RabbitMQ (order placed, shipped, delivered, refunded).
+    - Creates in-app notifications and tracks unread alert badge counts.
+
+11. review-service (Port: 8087 | Database: eshopping_review) - [RATINGS & REVIEWS]
+    - Allows verified customers to rate (1-5 stars) and write reviews on products.
+    - Enables merchants to post official responses.
+
+12. wishlist-service (Port: 8088 | Database: eshopping_wishlist) - [WISHLIST]
+    - Allows customers to bookmark and save favorite items for future purchase.
+
+13. coupon-service (Port: 8089 | Database: eshopping_coupon) - [PROMOTIONS & DISCOUNTS]
+    - Manages discount coupons with minimum order amounts and maximum discount caps.
+    - Validates promo codes during checkout in real-time.
+
+14. return-service (Port: 8090 | Database: eshopping_return) - [RETURNS & REFUNDS]
+    - Allows customers to request product returns with reasons.
+    - Automatically triggers instant wallet refund when approved by Admin.
+
+15. analytics-service (Port: 8091 | Database: eshopping_analytics) - [TELEMETRY & METRICS]
+    - Consumes telemetry events to track orders, sales performance, and user activity.
+
+
+================================================================================
+3. COMPLETE STEP-BY-STEP WORKFLOW (THE FULL SHOPPING STORY)
+================================================================================
+
+STEP 1: USER REGISTRATION & LOGIN
+----------------------------------
+- Customer opens http://localhost:8000.
+- Registers a new account or logs in (e.g., customer1@example.com / Password@123).
+- profile-service checks credentials, generates a secure JWT token, and logs the user in.
+- Customer adds their delivery address in their Profile.
+
+STEP 2: BROWSING, SEARCHING, WISHLIST & REVIEWS
+-----------------------------------------------
+- Customer browses products or searches for items (e.g., "laptop").
+- Customer can click the heart icon to save products to their Wishlist.
+- Product page displays customer reviews and average star ratings from review-service.
+
+STEP 3: ADDING TO CART & APPLYING COUPONS
+-----------------------------------------
+- Customer clicks "Add to Cart".
+- cart-service verifies product price and stock availability with product-service.
+- Customer enters promo code (e.g., "SAVE20") at checkout.
+- coupon-service validates discount eligibility and computes discounted total.
+
+STEP 4: CHECKOUT & PAYMENT SELECTION
+-----------------------------------
+- Customer proceeds to checkout and selects delivery address.
+- Chooses Payment Option:
+    A) EShoppingZone E-Wallet:
+       - If wallet balance >= Total Amount -> Order proceeds successfully.
+       - If wallet balance < Total Amount -> Shows "Insufficient balance" alert.
+    B) Cash on Delivery (COD):
+       - Order is placed immediately; pay with cash upon delivery.
+
+STEP 5: ORDER PLACEMENT & MONEY SETTLEMENT
+------------------------------------------
+- Customer clicks "Place Order Now".
+- order-service creates the order in eshopping_order database with status "ORDERED".
+- If paying by Wallet:
+    - wallet-service instantly debits customer's wallet.
+    - wallet-service automatically credits each merchant according to items sold.
+- cart-service empties customer cart.
+- order-service sends event ("order.created") to RabbitMQ exchange.
+
+STEP 6: ASYNCHRONOUS NOTIFICATIONS & ANALYTICS
+----------------------------------------------
+- notification-service receives event and creates an in-app notification with unread count.
+- analytics-service records order metrics for business dashboard reporting.
+
+STEP 7: ORDER FULFILLMENT & DELIVERY
+------------------------------------
+- Delivery Agent logs in (delivery@example.com / Password@123).
+- Updates status from ORDERED -> SHIPPED -> DELIVERED.
+- Customer receives notifications at each status step.
+
+STEP 8: PRODUCT RETURNS & AUTO-REFUNDS
+--------------------------------------
+- If a delivered order needs to be returned:
+    - Customer submits return request via return-service.
+    - Admin reviews and approves request.
+    - return-service calls wallet-service to issue instant refund back to customer wallet.
+
+
+================================================================================
+4. PRE-SEEDED TEST ACCOUNTS (ALL PASSWORDS: Password@123)
+================================================================================
+
+| Role             | Email                   | Password     | Description
+|------------------|-------------------------|--------------|----------------------------
+| Customer 1       | customer1@example.com   | Password@123 | Rahul Sharma (Has address)
+| Customer 2       | customer2@example.com   | Password@123 | Priya Patel
+| Merchant         | merchant@example.com    | Password@123 | Apex Retailers Pvt Ltd
+| Administrator    | admin@example.com       | Password@123 | Super Admin
+| Delivery Agent   | delivery@example.com    | Password@123 | Vikram Singh (Delivery ID: 5)
+
+
+================================================================================
+5. SYSTEM PORT REFERENCE
+================================================================================
+
+- Discovery Service (Eureka) : 8761
+- Config Server              : 8888
+- API Gateway                : 8080
+- Website Controller (UI)    : 8000
+- Profile Service            : 8081
+- Product Service            : 8082
+- Cart Service               : 8083
+- Order Service              : 8084
+- Wallet Service             : 8085
+- Notification Service       : 8086
+- Review Service             : 8087
+- Wishlist Service           : 8088
+- Coupon Service             : 8089
+- Return Service             : 8090
+- Analytics Service          : 8091
+================================================================================

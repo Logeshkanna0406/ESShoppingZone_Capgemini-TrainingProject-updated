@@ -43,4 +43,9 @@ public class HomeController {
         }
         return "home";
     }
+
+    @GetMapping("/payment")
+    public String paymentRedirect() {
+        return "redirect:/checkout";
+    }
 }

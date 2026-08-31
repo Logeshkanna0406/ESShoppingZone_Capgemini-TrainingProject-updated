@@ -40,4 +40,16 @@ public interface ProductWebClient {
 
     @PutMapping("/api/products/{id}/stock")
     ProductDto updateStock(@PathVariable("id") Long id, @RequestParam("stock") Integer stock);
+
+    @GetMapping("/api/categories")
+    com.eshoppingzone.web.dto.ApiResponse<List<com.eshoppingzone.web.dto.CategoryDto>> getActiveCategories();
+
+    @GetMapping("/api/categories/all")
+    com.eshoppingzone.web.dto.ApiResponse<List<com.eshoppingzone.web.dto.CategoryDto>> getAllCategories();
+
+    @PostMapping("/api/categories")
+    com.eshoppingzone.web.dto.ApiResponse<com.eshoppingzone.web.dto.CategoryDto> createCategory(@RequestBody com.eshoppingzone.web.dto.CreateCategoryRequest request);
+
+    @DeleteMapping("/api/categories/{id}")
+    com.eshoppingzone.web.dto.ApiResponse<Void> deleteCategory(@PathVariable("id") Long id);
 }

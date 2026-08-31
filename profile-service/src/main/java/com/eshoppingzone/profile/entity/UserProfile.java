@@ -26,7 +26,7 @@ public class UserProfile {
     @Column(nullable = false, length = 100)
     private String fullName;
 
-    @Column(length = 255)
+    @Column(columnDefinition = "TEXT")
     private String image;
 
     @Column(unique = true, nullable = false, length = 100)
@@ -53,6 +53,21 @@ public class UserProfile {
     @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(length = 30)
+    @Builder.Default
+    private String approvalStatus = "APPROVED"; // APPROVED, PENDING, REJECTED
+
+    @Column(length = 100)
+    private String licenseNumber;
+
+    @Column(length = 50)
+    private String vehicleNumber;
+
+    @Column(length = 100)
+    private String resetToken;
+
+    private java.time.LocalDateTime resetTokenExpiry;
 
     @OneToMany(mappedBy = "userProfile", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @Builder.Default

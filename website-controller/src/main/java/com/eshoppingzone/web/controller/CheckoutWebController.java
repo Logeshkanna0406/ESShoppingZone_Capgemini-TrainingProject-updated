@@ -76,7 +76,7 @@ public class CheckoutWebController {
         return "redirect:/checkout";
     }
 
-    @GetMapping("/payment")
+    @GetMapping({"/payment", "/checkout/payment"})
     public String paymentPage(@RequestParam(name = "addressId", required = false) Long addressId,
                               HttpSession session, Model model) {
         AuthResponseDto user = CurrentUser.get(session);
@@ -113,6 +113,7 @@ public class CheckoutWebController {
     @PostMapping("/process")
     public String processOrder(@RequestParam Long addressId,
                                @RequestParam String paymentMode,
+                               @RequestParam(required = false) String couponCode,
                                HttpSession session,
                                Model model) {
         AuthResponseDto user = CurrentUser.get(session);
@@ -138,6 +139,7 @@ public class CheckoutWebController {
                     .customerId(user.getUserId())
                     .paymentMode(paymentMode)
                     .address(selectedAddress)
+                    .couponCode(couponCode != null && !couponCode.trim().isEmpty() ? couponCode.trim() : null)
                     .build();
 
             OrderDto placedOrder = orderWebClient.createOrder(orderReq);

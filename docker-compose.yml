@@ -33,6 +33,30 @@ services:
       timeout: 5s
       retries: 5
 
+  discovery-service:
+    build:
+      context: ./discovery-service
+      dockerfile: Dockerfile
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+    networks:
+      - eshopping-net
+
+  config-server:
+    build:
+      context: ./config-server
+      dockerfile: Dockerfile
+    container_name: config-server
+    ports:
+      - "8888:8888"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
+    networks:
+      - eshopping-net
+
   profile-service:
     build:
       context: ./profile-service
@@ -46,9 +70,12 @@ services:
       DB_USERNAME: root
       DB_PASSWORD: root
       JWT_SECRET: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
     depends_on:
       mysql:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - eshopping-net
 
@@ -64,9 +91,12 @@ services:
       DB_PORT: 3306
       DB_USERNAME: root
       DB_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
     depends_on:
       mysql:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
     networks:
       - eshopping-net
 
@@ -83,35 +113,14 @@ services:
       DB_USERNAME: root
       DB_PASSWORD: root
       PRODUCT_SERVICE_URL: http://product-service:8082
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
     depends_on:
       mysql:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
       product-service:
         condition: service_started
-    networks:
-      - eshopping-net
-
-  wallet-service:
-    build:
-      context: ./wallet-service
-      dockerfile: Dockerfile
-    container_name: wallet-service
-    ports:
-      - "8085:8085"
-    environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_USERNAME: root
-      DB_PASSWORD: root
-      RABBITMQ_HOST: rabbitmq
-      RABBITMQ_PORT: 5672
-      RABBITMQ_USERNAME: guest
-      RABBITMQ_PASSWORD: guest
-    depends_on:
-      mysql:
-        condition: service_healthy
-      rabbitmq:
-        condition: service_healthy
     networks:
       - eshopping-net
 
@@ -134,14 +143,44 @@ services:
       CART_SERVICE_URL: http://cart-service:8083
       PRODUCT_SERVICE_URL: http://product-service:8082
       WALLET_SERVICE_URL: http://wallet-service:8085
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
     depends_on:
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
       cart-service:
         condition: service_started
       wallet-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  wallet-service:
+    build:
+      context: ./wallet-service
+      dockerfile: Dockerfile
+    container_name: wallet-service
+    ports:
+      - "8085:8085"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      discovery-service:
         condition: service_started
     networks:
       - eshopping-net
@@ -162,11 +201,142 @@ services:
       RABBITMQ_PORT: 5672
       RABBITMQ_USERNAME: guest
       RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
     depends_on:
       mysql:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  review-service:
+    build:
+      context: ./review-service
+      dockerfile: Dockerfile
+    container_name: review-service
+    ports:
+      - "8087:8087"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  wishlist-service:
+    build:
+      context: ./wishlist-service
+      dockerfile: Dockerfile
+    container_name: wishlist-service
+    ports:
+      - "8088:8088"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  coupon-service:
+    build:
+      context: ./coupon-service
+      dockerfile: Dockerfile
+    container_name: coupon-service
+    ports:
+      - "8089:8089"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  return-service:
+    build:
+      context: ./return-service
+      dockerfile: Dockerfile
+    container_name: return-service
+    ports:
+      - "8090:8090"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      WALLET_SERVICE_URL: http://wallet-service:8085
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+      wallet-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  analytics-service:
+    build:
+      context: ./analytics-service
+      dockerfile: Dockerfile
+    container_name: analytics-service
+    ports:
+      - "8091:8091"
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: guest
+      RABBITMQ_PASSWORD: guest
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      discovery-service:
+        condition: service_started
+    networks:
+      - eshopping-net
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
+    depends_on:
+      - discovery-service
     networks:
       - eshopping-net
 
@@ -176,7 +346,7 @@ services:
       dockerfile: Dockerfile
     container_name: website-controller
     ports:
-      - "8080:8080"
+      - "8000:8000"
     environment:
       PROFILE_SERVICE_URL: http://profile-service:8081
       PRODUCT_SERVICE_URL: http://product-service:8082
@@ -184,15 +354,27 @@ services:
       ORDER_SERVICE_URL: http://order-service:8084
       WALLET_SERVICE_URL: http://wallet-service:8085
       NOTIFICATION_SERVICE_URL: http://notification-service:8086
+      REVIEW_SERVICE_URL: http://review-service:8087
+      WISHLIST_SERVICE_URL: http://wishlist-service:8088
+      COUPON_SERVICE_URL: http://coupon-service:8089
+      RETURN_SERVICE_URL: http://return-service:8090
+      ANALYTICS_SERVICE_URL: http://analytics-service:8091
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-service:8761/eureka/
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-dummy-client-id}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-dummy-client-secret}
     depends_on:
+      - discovery-service
       - profile-service
       - product-service
       - cart-service
       - order-service
       - wallet-service
       - notification-service
+      - review-service
+      - wishlist-service
+      - coupon-service
+      - return-service
+      - analytics-service
     networks:
       - eshopping-net
 

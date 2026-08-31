@@ -4,5 +4,7 @@ public enum OrderStatus {
     ORDERED,
     SHIPPED,
     DELIVERED,
-    CANCELED
+    CANCELED,
+    RETURN_REQUESTED,
+    RETURNED
 }

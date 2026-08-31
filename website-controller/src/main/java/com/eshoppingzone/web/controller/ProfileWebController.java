@@ -83,4 +83,47 @@ public class ProfileWebController {
         profileWebClient.deleteAddress(addressId);
         return "redirect:/profile";
     }
+
+    @PostMapping("/addresses/update/{addressId}")
+    public String updateAddress(
+            @PathVariable Long addressId,
+            @ModelAttribute AddressDto addressDto,
+            HttpSession session,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        AuthResponseDto user = CurrentUser.get(session);
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            profileWebClient.updateAddress(addressId, addressDto);
+            redirectAttributes.addFlashAttribute("successMessage", "Address updated successfully");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to update address: " + e.getMessage());
+        }
+        return "redirect:/profile";
+    }
+
+    @PostMapping("/change-password")
+    public String changePassword(
+            @RequestParam String currentPassword,
+            @RequestParam String newPassword,
+            HttpSession session,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        AuthResponseDto user = CurrentUser.get(session);
+        if (user == null) {
+            return "redirect:/login";
+        }
+
+        try {
+            com.eshoppingzone.web.dto.ChangePasswordRequest request = new com.eshoppingzone.web.dto.ChangePasswordRequest();
+            request.setCurrentPassword(currentPassword);
+            request.setNewPassword(newPassword);
+            profileWebClient.changePassword(user.getUserId(), request);
+            redirectAttributes.addFlashAttribute("successMessage", "Password changed successfully!");
+        } catch (Exception e) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Failed to change password: " + e.getMessage());
+        }
+        return "redirect:/profile";
+    }
 }

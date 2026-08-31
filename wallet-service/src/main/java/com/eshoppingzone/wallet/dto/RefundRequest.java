@@ -25,7 +25,6 @@ public class RefundRequest {
     @DecimalMin(value = "0.01", message = "Refund amount must be positive")
     private BigDecimal refundAmount;
 
-    @NotEmpty(message = "Merchant settlement reversions are required")
     @Valid
     private List<MerchantSettlementItem> merchantReversions;
 

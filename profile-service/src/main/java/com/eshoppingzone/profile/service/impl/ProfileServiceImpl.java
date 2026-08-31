@@ -190,6 +190,46 @@ public class ProfileServiceImpl implements ProfileService {
         addressRepository.delete(address);
     }
 
+    @Override
+    @Transactional
+    public AddressDto updateAddress(Long addressId, AddressDto addressDto) {
+        Address address = addressRepository.findById(addressId)
+                .orElseThrow(() -> new ResourceNotFoundException("Address not found with id: " + addressId));
+
+        address.setHouseNumber(addressDto.getHouseNumber());
+        address.setStreetName(addressDto.getStreetName());
+        address.setColonyName(addressDto.getColonyName());
+        address.setCity(addressDto.getCity());
+        address.setState(addressDto.getState());
+        address.setPincode(addressDto.getPincode());
+
+        Address saved = addressRepository.save(address);
+        return mapToAddressDto(saved);
+    }
+
+    @Override
+    @Transactional
+    public void changePassword(Long profileId, ChangePasswordRequest request) {
+        UserProfile profile = profileRepository.findById(profileId)
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found with id: " + profileId));
+
+        if (!passwordEncoder.matches(request.getCurrentPassword(), profile.getPassword())) {
+            throw new RuntimeException("Current password does not match");
+        }
+
+        profile.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        profileRepository.save(profile);
+    }
+
+    @Override
+    @Transactional
+    public void updateApprovalStatus(Long profileId, String status) {
+        UserProfile profile = profileRepository.findById(profileId)
+                .orElseThrow(() -> new ResourceNotFoundException("User profile not found with id: " + profileId));
+        profile.setApprovalStatus(status.toUpperCase());
+        profileRepository.save(profile);
+    }
+
     private ProfileDto mapToDto(UserProfile profile) {
         List<AddressDto> addressDtos = profile.getAddresses() != null ?
                 profile.getAddresses().stream().map(this::mapToAddressDto).collect(Collectors.toList()) :
@@ -207,6 +247,9 @@ public class ProfileServiceImpl implements ProfileService {
                 .gender(profile.getGender())
                 .role(profile.getRole())
                 .active(profile.isActive())
+                .approvalStatus(profile.getApprovalStatus() != null ? profile.getApprovalStatus() : "APPROVED")
+                .licenseNumber(profile.getLicenseNumber())
+                .vehicleNumber(profile.getVehicleNumber())
                 .addresses(addressDtos)
                 .build();
     }

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Returns & Refunds – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/orders}">My Orders</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+                <li><a th:href="@{/logout}">Logout</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <div>
+                <h2>🔄 My Return & Refund Requests</h2>
+                <p style="color: #666; font-size: 0.95rem; margin-top: 4px;">Track the status of your return requests and instant wallet refunds.</p>
+            </div>
+            <a th:href="@{/orders}" class="btn btn-outline">← Back to Orders</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(returns)}" class="card" style="text-align: center; padding: 50px;">
+            <div style="font-size: 3rem; margin-bottom: 10px;">📦</div>
+            <h3>No Return Requests Found</h3>
+            <p style="color: #878787; margin: 10px 0 20px;">You haven't requested any order returns yet. If you need to return a delivered item, go to your Order Details.</p>
+            <a th:href="@{/orders}" class="btn btn-primary">View Delivered Orders</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(returns)}" style="display: flex; flex-direction: column; gap: 16px;">
+            <div th:each="ret : ${returns}" class="card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;">
+                    <div>
+                        <strong>Return Request #<span th:text="${ret.id}">1</span></strong>
+                        <span style="color: #878787; font-size: 0.85rem; margin-left: 10px;" th:text="'Order #' + ${ret.orderId}">Order #1001</span>
+                        <span style="color: #878787; font-size: 0.85rem; margin-left: 10px;" th:text="${#temporals.format(ret.requestedAt, 'dd-MMM-yyyy HH:mm')}">Date</span>
+                    </div>
+                    <div>
+                        <span class="badge"
+                              th:style="${ret.status == 'REFUNDED' or ret.status == 'APPROVED' ? 'background-color: #388e3c;' : (ret.status == 'REJECTED' ? 'background-color: #d32f2f;' : 'background-color: #e65100;')}"
+                              th:text="${ret.status}">REQUESTED</span>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: center;">
+                    <div>
+                        <p style="font-size: 0.95rem; margin-bottom: 6px;">
+                            <strong>Reason:</strong> <span th:text="${ret.reason}">DEFECTIVE</span>
+                        </p>
+                        <p th:if="${ret.comments}" style="font-size: 0.9rem; color: #555; margin-bottom: 6px;">
+                            <strong>Comments:</strong> <span th:text="${ret.comments}">Details</span>
+                        </p>
+                        <p th:if="${ret.adminNotes}" style="font-size: 0.9rem; color: #1976d2; margin-top: 6px; background: #e3f2fd; padding: 6px 10px; border-radius: 4px;">
+                            <strong>Note from Merchant/Admin:</strong> <span th:text="${ret.adminNotes}">Note</span>
+                        </p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p style="font-size: 0.85rem; color: #666;">Refund Amount</p>
+                        <p style="font-weight: 700; font-size: 1.25rem; color: #2874f0; margin-top: 2px;" th:text="'₹' + ${#numbers.formatDecimal(ret.refundAmount, 1, 2)}">₹0.00</p>
+                        <a th:href="@{'/orders/' + ${ret.orderId}}" class="btn btn-outline btn-sm" style="margin-top: 6px;">View Order</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

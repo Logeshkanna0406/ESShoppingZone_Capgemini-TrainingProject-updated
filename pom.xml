@@ -19,12 +19,20 @@
     </parent>
 
     <modules>
+        <module>discovery-service</module>
+        <module>config-server</module>
+        <module>api-gateway</module>
         <module>profile-service</module>
         <module>product-service</module>
         <module>cart-service</module>
         <module>wallet-service</module>
         <module>order-service</module>
         <module>notification-service</module>
+        <module>review-service</module>
+        <module>wishlist-service</module>
+        <module>coupon-service</module>
+        <module>return-service</module>
+        <module>analytics-service</module>
         <module>website-controller</module>
     </modules>
 
@@ -35,6 +43,7 @@
         <spring-cloud.version>2023.0.3</spring-cloud.version>
         <springdoc.version>2.6.0</springdoc.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <resilience4j.version>3.1.1</resilience4j.version>
     </properties>
 
     <dependencyManagement>

@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8000
 
 spring:
   application:
@@ -13,8 +13,8 @@ spring:
       client:
         registration:
           github:
-            client-id: ${GITHUB_CLIENT_ID:dummy-client-id}
-            client-secret: ${GITHUB_CLIENT_SECRET:dummy-client-secret}
+            client-id: ${GITHUB_CLIENT_ID:Ov23liiJUyPREvuyfj5e}
+            client-secret: ${GITHUB_CLIENT_SECRET:58fa29774942e2f4eca1e7f857fcb54fc5e0991a}
             scope: read:user,user:email
             redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
 
@@ -31,6 +31,29 @@ services:
     url: ${WALLET_SERVICE_URL:http://localhost:8085}
   notification-service:
     url: ${NOTIFICATION_SERVICE_URL:http://localhost:8086}
+  review-service:
+    url: ${REVIEW_SERVICE_URL:http://localhost:8087}
+  wishlist-service:
+    url: ${WISHLIST_SERVICE_URL:http://localhost:8088}
+  coupon-service:
+    url: ${COUPON_SERVICE_URL:http://localhost:8089}
+  return-service:
+    url: ${RETURN_SERVICE_URL:http://localhost:8090}
+  analytics-service:
+    url: ${ANALYTICS_SERVICE_URL:http://localhost:8091}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
 
 jwt:
   secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
@@ -38,3 +61,4 @@ jwt:
 logging:
   level:
     com.eshoppingzone.web: INFO
+

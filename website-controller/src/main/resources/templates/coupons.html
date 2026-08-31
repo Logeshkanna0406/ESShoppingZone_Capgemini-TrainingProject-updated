@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Offers & Coupons – EShoppingZone</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <a class="nav-logo" th:href="@{/home}">
+                <span>🛒 EShoppingZone</span>
+            </a>
+            <ul class="nav-links">
+                <li><a th:href="@{/home}">Home</a></li>
+                <li><a th:href="@{/products}">Products</a></li>
+                <li><a th:href="@{/coupons}" style="color: #ffd700; font-weight: bold;">🎟️ Offers & Coupons</a></li>
+                <li><a th:href="@{/wishlist}">❤️ Wishlist</a></li>
+                <li><a th:href="@{/cart}">Cart (<span th:text="${cartCount}">0</span>)</a></li>
+                <li><a th:href="@{/orders}">Orders</a></li>
+                <li><a th:href="@{/wallet}">Wallet</a></li>
+                <li><a th:href="@{/support}">🎧 Support</a></li>
+                <li><a th:href="@{/profile}">Profile</a></li>
+            </ul>
+        </div>
+    </header>
+
+    <main class="main-content" style="max-width: 1000px;">
+        <!-- Banner -->
+        <div class="card" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; border-radius: 8px; margin-bottom: 24px; text-align: center;">
+            <span style="background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Mega Discount Zone</span>
+            <h1 style="color: #ffd700; margin: 12px 0 8px 0; font-size: 2.2rem;">🎟️ Available Promo Codes & Coupons</h1>
+            <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Apply these verified coupon codes during checkout on the payment screen to get instant savings!</p>
+        </div>
+
+        <!-- Coupons Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+            <div th:each="c : ${coupons}" class="card" style="border: 2px dashed #2874f0; background: #fbfdff; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span class="badge" style="background-color: #388e3c; font-size: 0.8rem;">VERIFIED OFFER</span>
+                        <span th:if="${c.expiryDate}" style="font-size: 0.75rem; color: #777;" th:text="'Expires: ' + ${#temporals.format(c.expiryDate, 'dd-MMM-yyyy')}">Expires: Soon</span>
+                    </div>
+
+                    <div style="text-align: center; margin: 10px 0;">
+                        <div style="font-size: 1.8rem; font-weight: 800; color: #2874f0; background: #e3f2fd; border-radius: 6px; padding: 8px 12px; display: inline-block; letter-spacing: 1px;" th:text="${c.code}">WELCOME100</div>
+                    </div>
+
+                    <p th:if="${c.description}" style="color: #444; font-size: 0.95rem; font-weight: 500; text-align: center; margin: 10px 0;" th:text="${c.description}">Special discount</p>
+
+                    <div style="background: white; border-radius: 4px; padding: 10px; border: 1px solid var(--border); font-size: 0.85rem; color: #666; margin-top: 12px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>Discount:</span>
+                            <strong style="color: #2e7d32;" th:text="${c.discountPercent != null ? c.discountPercent + '%' : 'Flat Savings'}">20%</strong>
+                        </div>
+                        <div th:if="${c.minOrderAmount}" style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                            <span>Min Order:</span>
+                            <strong th:text="'₹' + ${#numbers.formatDecimal(c.minOrderAmount, 1, 2)}">₹0.00</strong>
+                        </div>
+                        <div th:if="${c.maxDiscountAmount}" style="display: flex; justify-content: space-between;">
+                            <span>Max Savings:</span>
+                            <strong th:text="'₹' + ${#numbers.formatDecimal(c.maxDiscountAmount, 1, 2)}">₹500.00</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 16px; text-align: center;">
+                    <a th:href="@{/products}" class="btn btn-primary" style="width: 100%; padding: 8px 0; font-weight: 600;">Shop & Apply at Checkout</a>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(coupons)}" class="card" style="text-align: center; padding: 50px;">
+            <div style="font-size: 3rem; margin-bottom: 12px;">🎟️</div>
+            <h3>Check back soon for new offers!</h3>
+            <p style="color: #777;">We regularly add seasonal sales and festive coupons.</p>
+            <a th:href="@{/products}" class="btn btn-primary">Browse Products</a>
+        </div>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>
+    </footer>
+</body>
+</html>

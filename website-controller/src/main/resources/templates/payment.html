@@ -75,7 +75,17 @@
                             </label>
                         </div>
 
-                        <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 12px 0; font-size: 1.1rem;">Place Order Now</button>
+                        <!-- Coupon Code Box -->
+                        <div style="border: 1px solid #c8e6c9; background: #f1f8e9; border-radius: 4px; padding: 16px; margin-bottom: 20px;">
+                            <h4 style="margin: 0 0 10px; color: #2e7d32;">🎟️ Have a Promo / Coupon Code?</h4>
+                            <div style="display: flex; gap: 8px;">
+                                <input type="text" id="couponInput" name="couponCode" placeholder="e.g. WELCOME100, SAVE10" class="form-control" style="flex: 1; padding: 8px; font-weight: bold; text-transform: uppercase;">
+                                <button type="button" onclick="applyCoupon()" class="btn btn-primary" style="padding: 8px 18px; font-weight: bold;">Apply</button>
+                            </div>
+                            <div id="couponMessage" style="margin-top: 8px; font-size: 0.85rem; display: none;"></div>
+                        </div>
+
+                        <button type="submit" class="btn btn-secondary" style="width: 100%; padding: 12px 0; font-size: 1.1rem; font-weight: bold;">Place Order Now</button>
                     </form>
                 </div>
             </div>
@@ -87,13 +97,58 @@
                     <span th:text="${item.productName} + ' × ' + ${item.quantity}">Product × 1</span>
                     <span th:text="'₹' + ${#numbers.formatDecimal(item.subtotal, 1, 2)}">₹0.00</span>
                 </div>
+                <div id="couponDiscountRow" style="display: none; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; color: #2e7d32; font-weight: 600;">
+                    <span>Coupon Discount</span>
+                    <span id="couponDiscountAmount">-₹0.00</span>
+                </div>
                 <div style="display: flex; justify-content: space-between; border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px; font-weight: 700; font-size: 1.15rem;">
                     <span>Total Payable</span>
-                    <span style="color: #2874f0;" th:text="'₹' + ${#numbers.formatDecimal(cart.totalPrice, 1, 2)}">₹0.00</span>
+                    <span id="finalTotalPayable" style="color: #2874f0;" th:data-original-total="${cart.totalPrice}" th:text="'₹' + ${#numbers.formatDecimal(cart.totalPrice, 1, 2)}">₹0.00</span>
                 </div>
             </div>
         </div>
     </main>
+
+    <script th:inline="javascript">
+        function applyCoupon() {
+            var code = document.getElementById('couponInput').value.trim();
+            var totalElem = document.getElementById('finalTotalPayable');
+            var originalTotal = parseFloat(totalElem.getAttribute('data-original-total'));
+            var msgElem = document.getElementById('couponMessage');
+            var discountRow = document.getElementById('couponDiscountRow');
+            var discountElem = document.getElementById('couponDiscountAmount');
+
+            if (!code) {
+                msgElem.style.display = 'block';
+                msgElem.style.color = '#d32f2f';
+                msgElem.innerText = 'Please enter a valid coupon code.';
+                return;
+            }
+
+            fetch('/coupons/validate?code=' + encodeURIComponent(code) + '&amount=' + originalTotal)
+                .then(r => r.json())
+                .then(data => {
+                    msgElem.style.display = 'block';
+                    if (data && data.valid) {
+                        msgElem.style.color = '#2e7d32';
+                        msgElem.innerText = '🎉 ' + data.message + ' (₹' + data.discountAmount.toFixed(2) + ' saved!)';
+                        discountRow.style.display = 'flex';
+                        discountElem.innerText = '-₹' + data.discountAmount.toFixed(2);
+                        totalElem.innerText = '₹' + data.finalAmount.toFixed(2);
+                    } else {
+                        msgElem.style.color = '#d32f2f';
+                        msgElem.innerText = '❌ ' + (data.message || 'Invalid coupon code');
+                        discountRow.style.display = 'none';
+                        totalElem.innerText = '₹' + originalTotal.toFixed(2);
+                    }
+                })
+                .catch(err => {
+                    msgElem.style.display = 'block';
+                    msgElem.style.color = '#d32f2f';
+                    msgElem.innerText = 'Validation error: ' + err;
+                });
+        }
+    </script>
 
     <footer>
         <p>&copy; 2026 EShoppingZone Inc. All rights reserved.</p>

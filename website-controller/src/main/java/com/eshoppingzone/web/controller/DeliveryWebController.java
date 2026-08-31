@@ -59,4 +59,26 @@ public class DeliveryWebController {
         orderWebClient.updateOrderStatus(orderId, updateDto);
         return "redirect:/delivery";
     }
+
+    @PostMapping("/orders/{orderId}/accept")
+    public String acceptDeliveryOrder(@PathVariable Long orderId, HttpSession session) {
+        AuthResponseDto user = CurrentUser.get(session);
+        if (user == null || !"DELIVERY_AGENT".equalsIgnoreCase(user.getRole())) {
+            return "redirect:/login";
+        }
+
+        orderWebClient.acceptDelivery(orderId, user.getUserId());
+        return "redirect:/delivery";
+    }
+
+    @PostMapping("/orders/{orderId}/reject")
+    public String rejectDeliveryOrder(@PathVariable Long orderId, HttpSession session) {
+        AuthResponseDto user = CurrentUser.get(session);
+        if (user == null || !"DELIVERY_AGENT".equalsIgnoreCase(user.getRole())) {
+            return "redirect:/login";
+        }
+
+        orderWebClient.rejectDelivery(orderId, user.getUserId());
+        return "redirect:/delivery";
+    }
 }

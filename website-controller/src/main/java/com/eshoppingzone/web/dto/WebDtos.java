@@ -238,6 +238,7 @@ public class WebDtos {
         private Long customerId;
         private String paymentMode;
         private AddressDto address;
+        private String couponCode;
     }
 
     @Data

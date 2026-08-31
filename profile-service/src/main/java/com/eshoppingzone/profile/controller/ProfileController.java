@@ -102,10 +102,35 @@ public class ProfileController {
         return ResponseEntity.ok(profileService.getAddressesByCustomerId(customerId));
     }
 
+    @PutMapping("/addresses/{addressId}")
+    @Operation(summary = "Update an address")
+    public ResponseEntity<AddressDto> updateAddress(@PathVariable Long addressId, @Valid @RequestBody AddressDto addressDto) {
+        AddressDto updated = profileService.updateAddress(addressId, addressDto);
+        return ResponseEntity.ok(updated);
+    }
+
     @DeleteMapping("/addresses/{addressId}")
     @Operation(summary = "Delete an address")
     public ResponseEntity<ApiResponse<Void>> deleteAddress(@PathVariable Long addressId) {
         profileService.deleteAddress(addressId);
         return ResponseEntity.ok(ApiResponse.ok("Address deleted successfully", null));
+    }
+
+    @PutMapping("/{id}/change-password")
+    @Operation(summary = "Change password for user profile")
+    public ResponseEntity<ApiResponse<Void>> changePassword(
+            @PathVariable Long id,
+            @Valid @RequestBody com.eshoppingzone.profile.dto.ChangePasswordRequest request) {
+        profileService.changePassword(id, request);
+        return ResponseEntity.ok(ApiResponse.ok("Password changed successfully", null));
+    }
+
+    @PutMapping("/merchants/{id}/approval")
+    @Operation(summary = "Admin: Approve or reject merchant/delivery agent registration")
+    public ResponseEntity<ApiResponse<Void>> updateApproval(
+            @PathVariable Long id,
+            @RequestParam String status) {
+        profileService.updateApprovalStatus(id, status);
+        return ResponseEntity.ok(ApiResponse.ok("Approval status updated to " + status, null));
     }
 }

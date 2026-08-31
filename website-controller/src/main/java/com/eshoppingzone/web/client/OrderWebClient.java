@@ -34,4 +34,16 @@ public interface OrderWebClient {
     OrderDto cancelOrder(@PathVariable("id") Long id,
                          @RequestParam(name = "customerId", required = false) Long customerId,
                          @RequestParam(name = "isAdmin", defaultValue = "false") boolean isAdmin);
+
+    @GetMapping("/api/orders/merchant/{merchantId}")
+    List<OrderDto> getOrdersByMerchant(@PathVariable("merchantId") Long merchantId);
+
+    @PutMapping("/api/orders/{id}/accept-delivery")
+    OrderDto acceptDelivery(@PathVariable("id") Long id, @RequestParam("deliveryAgentId") Long deliveryAgentId);
+
+    @PutMapping("/api/orders/{id}/reject-delivery")
+    OrderDto rejectDelivery(@PathVariable("id") Long id, @RequestParam("deliveryAgentId") Long deliveryAgentId);
+
+    @GetMapping("/api/orders/{id}/invoice")
+    com.eshoppingzone.web.dto.InvoiceDto getInvoice(@PathVariable("id") Long id);
 }

@@ -20,4 +20,8 @@ public class CreateOrderRequest {
     @NotNull(message = "Delivery address is required")
     @Valid
     private OrderAddressDto address;
+
+    private String couponCode;
+
+    private java.math.BigDecimal discountAmount;
 }

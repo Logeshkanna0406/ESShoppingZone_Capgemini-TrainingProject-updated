@@ -22,5 +22,8 @@ public class ProfileDto {
     private String gender;
     private Role role;
     private boolean active;
+    private String approvalStatus;
+    private String licenseNumber;
+    private String vehicleNumber;
     private List<AddressDto> addresses;
 }

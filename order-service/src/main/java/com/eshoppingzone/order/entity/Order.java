@@ -44,6 +44,15 @@ public class Order {
 
     private Long deliveryAgentId;
 
+    @Builder.Default
+    private Boolean deliveryAccepted = false;
+
+    private String couponCode;
+
+    @Column(precision = 14, scale = 2)
+    @Builder.Default
+    private BigDecimal discountAmount = BigDecimal.ZERO;
+
     @Embedded
     private OrderAddress address;
 

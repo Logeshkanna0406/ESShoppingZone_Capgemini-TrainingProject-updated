@@ -25,7 +25,9 @@
                 <li th:if="${currentUser != null && currentUser.role == 'DELIVERY_AGENT'}"><a th:href="@{/delivery}">🚚 Deliveries</a></li>
 
                 <li th:if="${currentUser != null}"><a th:href="@{/profile}">👤 <span th:text="${currentUser.username}">User</span></a></li>
+                <li><a th:href="@{/coupons}">🎟️ Offers</a></li>
                 <li th:if="${currentUser != null && currentUser.role == 'CUSTOMER'}"><a th:href="@{/wallet}">👛 Wallet</a></li>
+                <li th:if="${currentUser != null && currentUser.role == 'CUSTOMER'}"><a th:href="@{/wishlist}">❤️ Wishlist</a></li>
                 <li th:if="${currentUser != null && currentUser.role == 'CUSTOMER'}"><a th:href="@{/orders}">📦 Orders</a></li>
                 <li th:if="${currentUser != null && currentUser.role == 'CUSTOMER'}">
                     <a th:href="@{/notifications}">
@@ -37,6 +39,7 @@
                         🛒 Cart <span class="badge" th:text="${cartCount}">0</span>
                     </a>
                 </li>
+                <li><a th:href="@{/support}">🎧 Support</a></li>
                 <li th:if="${currentUser != null}"><a th:href="@{/logout}">Logout</a></li>
             </ul>
         </div>

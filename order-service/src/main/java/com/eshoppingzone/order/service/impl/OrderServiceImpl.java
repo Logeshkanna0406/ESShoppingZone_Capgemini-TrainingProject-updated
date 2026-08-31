@@ -2,6 +2,7 @@ package com.eshoppingzone.order.service.impl;
 
 import com.eshoppingzone.order.client.CartServiceClient;
 import com.eshoppingzone.order.client.OrderClientDtos;
+import com.eshoppingzone.order.client.ProfileServiceClient;
 import com.eshoppingzone.order.client.ProductServiceClient;
 import com.eshoppingzone.order.client.WalletServiceClient;
 import com.eshoppingzone.order.dto.*;
@@ -24,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,20 +36,46 @@ public class OrderServiceImpl implements OrderService {
     private final CartServiceClient cartServiceClient;
     private final ProductServiceClient productServiceClient;
     private final WalletServiceClient walletServiceClient;
+    private final ProfileServiceClient profileServiceClient;
     private final OrderEventPublisher eventPublisher;
+
+    private final AtomicInteger deliveryAgentRoundRobinIndex = new AtomicInteger(0);
 
     public OrderServiceImpl(OrderRepository orderRepository,
                             OrderItemRepository orderItemRepository,
                             CartServiceClient cartServiceClient,
                             ProductServiceClient productServiceClient,
                             WalletServiceClient walletServiceClient,
+                            ProfileServiceClient profileServiceClient,
                             OrderEventPublisher eventPublisher) {
         this.orderRepository = orderRepository;
         this.orderItemRepository = orderItemRepository;
         this.cartServiceClient = cartServiceClient;
         this.productServiceClient = productServiceClient;
         this.walletServiceClient = walletServiceClient;
+        this.profileServiceClient = profileServiceClient;
         this.eventPublisher = eventPublisher;
+    }
+
+    private Long getNextDeliveryAgentId(Long excludeAgentId) {
+        try {
+            List<OrderClientDtos.ProfileResponseDto> agents = profileServiceClient.getProfilesByRole("DELIVERY_AGENT");
+            if (agents != null && !agents.isEmpty()) {
+                List<OrderClientDtos.ProfileResponseDto> availableAgents = agents;
+                if (excludeAgentId != null && agents.size() > 1) {
+                    availableAgents = agents.stream()
+                            .filter(a -> !a.getProfileId().equals(excludeAgentId))
+                            .collect(Collectors.toList());
+                }
+                if (!availableAgents.isEmpty()) {
+                    int index = Math.abs(deliveryAgentRoundRobinIndex.getAndIncrement()) % availableAgents.size();
+                    return availableAgents.get(index).getProfileId();
+                }
+            }
+        } catch (Exception e) {
+            // Profile service may be unavailable or no agents registered
+        }
+        return null;
     }
 
     @Override
@@ -77,10 +105,16 @@ public class OrderServiceImpl implements OrderService {
                 .build();
 
         // 2. Pre-create order record
+        BigDecimal grossTotal = cart.getTotalPrice();
+        BigDecimal discount = request.getDiscountAmount() != null ? request.getDiscountAmount() : BigDecimal.ZERO;
+        BigDecimal netTotal = grossTotal.subtract(discount).max(BigDecimal.ZERO);
+
         Order order = Order.builder()
                 .customerId(request.getCustomerId())
                 .orderDate(LocalDateTime.now())
-                .totalAmount(cart.getTotalPrice())
+                .totalAmount(netTotal)
+                .couponCode(request.getCouponCode())
+                .discountAmount(discount)
                 .paymentMode(request.getPaymentMode())
                 .paymentStatus(PaymentStatus.PENDING)
                 .orderStatus(OrderStatus.ORDERED)
@@ -145,9 +179,16 @@ public class OrderServiceImpl implements OrderService {
             savedOrder.setPaymentStatus(PaymentStatus.PENDING);
         }
 
+        // 5. Auto-assign delivery agent round-robin
+        Long assignedAgentId = getNextDeliveryAgentId(null);
+        if (assignedAgentId != null) {
+            savedOrder.setDeliveryAgentId(assignedAgentId);
+            savedOrder.setDeliveryAccepted(false);
+        }
+
         savedOrder = orderRepository.save(savedOrder);
 
-        // 5. Deduct product inventory stock
+        // 6. Deduct product inventory stock
         for (OrderItem item : orderItems) {
             try {
                 productServiceClient.deductStock(item.getProductId(), item.getQuantity());
@@ -155,13 +196,13 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        // 6. Clear cart
+        // 7. Clear cart
         try {
             cartServiceClient.clearCart(request.getCustomerId());
         } catch (Exception ignored) {
         }
 
-        // 7. Publish event
+        // 8. Publish event
         eventPublisher.publishEvent("order.created", OrderEvent.builder()
                 .eventType("ORDER_CREATED")
                 .orderId(savedOrder.getOrderId())
@@ -340,6 +381,74 @@ public class OrderServiceImpl implements OrderService {
         return mapToDto(saved);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<OrderDto> getOrdersByMerchantId(Long merchantId) {
+        return orderRepository.findByMerchantId(merchantId).stream()
+                .map(this::mapToDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional
+    public OrderDto acceptDelivery(Long orderId, Long deliveryAgentId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        order.setDeliveryAgentId(deliveryAgentId);
+        order.setDeliveryAccepted(true);
+        Order saved = orderRepository.save(order);
+        return mapToDto(saved);
+    }
+
+    @Override
+    @Transactional
+    public OrderDto rejectDelivery(Long orderId, Long deliveryAgentId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+        Long nextAgentId = getNextDeliveryAgentId(deliveryAgentId);
+        order.setDeliveryAgentId(nextAgentId);
+        order.setDeliveryAccepted(false);
+        Order saved = orderRepository.save(order);
+        return mapToDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.eshoppingzone.order.dto.InvoiceDto getInvoice(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found with id: " + orderId));
+
+        OrderDto dto = mapToDto(order);
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (OrderItem item : order.getItems()) {
+            subtotal = subtotal.add(item.getSubtotal());
+        }
+
+        BigDecimal discount = order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO;
+        BigDecimal tax = subtotal.multiply(BigDecimal.valueOf(0.05)).setScale(2, java.math.RoundingMode.HALF_UP); // 5% GST
+
+        return com.eshoppingzone.order.dto.InvoiceDto.builder()
+                .invoiceNumber("INV-" + order.getOrderId() + "-" + System.currentTimeMillis() % 100000)
+                .orderId(order.getOrderId())
+                .invoiceDate(order.getOrderDate())
+                .customerId(order.getCustomerId())
+                .customerName(order.getAddress() != null ? order.getAddress().getFullName() : "Valued Customer")
+                .billingAddress(dto.getAddress())
+                .shippingAddress(dto.getAddress())
+                .paymentMethod(order.getPaymentMode() != null ? order.getPaymentMode().name() : "N/A")
+                .paymentStatus(order.getPaymentStatus() != null ? order.getPaymentStatus().name() : "PENDING")
+                .orderStatus(order.getOrderStatus() != null ? order.getOrderStatus().name() : "ORDERED")
+                .items(dto.getItems())
+                .subTotal(subtotal)
+                .discountAmount(discount)
+                .couponCode(order.getCouponCode())
+                .taxAmount(tax)
+                .shippingFee(BigDecimal.ZERO) // Free Shipping
+                .totalAmount(order.getTotalAmount())
+                .build();
+    }
+
     private OrderDto mapToDto(Order order) {
         OrderAddressDto addrDto = null;
         if (order.getAddress() != null) {
@@ -368,6 +477,9 @@ public class OrderServiceImpl implements OrderService {
                 .paymentStatus(order.getPaymentStatus())
                 .orderStatus(order.getOrderStatus())
                 .deliveryAgentId(order.getDeliveryAgentId())
+                .deliveryAccepted(order.getDeliveryAccepted() != null ? order.getDeliveryAccepted() : false)
+                .couponCode(order.getCouponCode())
+                .discountAmount(order.getDiscountAmount())
                 .address(addrDto)
                 .items(itemDtos)
                 .build();

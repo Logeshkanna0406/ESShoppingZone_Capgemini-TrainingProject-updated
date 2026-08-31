@@ -102,4 +102,44 @@ public class AuthWebController {
         CurrentUser.clear(session);
         return "redirect:/login?logout=true";
     }
+
+    @GetMapping("/forgot-password")
+    public String forgotPasswordPage(Model model) {
+        model.addAttribute("request", new com.eshoppingzone.web.dto.ForgotPasswordRequest());
+        return "forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String doForgotPassword(
+            @ModelAttribute com.eshoppingzone.web.dto.ForgotPasswordRequest request,
+            Model model) {
+        try {
+            profileWebClient.forgotPassword(request);
+            model.addAttribute("successMessage", "OTP sent to this email: " + request.getEmail() + ". Please check your inbox.");
+            com.eshoppingzone.web.dto.ResetPasswordRequest resetReq = new com.eshoppingzone.web.dto.ResetPasswordRequest();
+            resetReq.setEmail(request.getEmail());
+            model.addAttribute("resetRequest", resetReq);
+            return "reset-password";
+        } catch (Exception e) {
+            model.addAttribute("errorMessage", "Error: " + e.getMessage());
+            model.addAttribute("request", request);
+            return "forgot-password";
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public String doResetPassword(
+            @ModelAttribute com.eshoppingzone.web.dto.ResetPasswordRequest request,
+            Model model) {
+        try {
+            java.util.Map<String, Object> resp = profileWebClient.resetPassword(request);
+            model.addAttribute("successMessage", resp.get("message"));
+            model.addAttribute("loginRequest", new LoginRequestDto());
+            return "login";
+        } catch (Exception e) {
+            model.addAttribute("errorMessage", "Reset failed: " + e.getMessage());
+            model.addAttribute("resetRequest", request);
+            return "reset-password";
+        }
+    }
 }

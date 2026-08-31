@@ -28,7 +28,7 @@ public class OrderItem {
     @Column(nullable = false, length = 150)
     private String productName;
 
-    @Column(length = 500)
+    @Column(columnDefinition = "TEXT")
     private String image;
 
     @Column(nullable = false, precision = 12, scale = 2)
