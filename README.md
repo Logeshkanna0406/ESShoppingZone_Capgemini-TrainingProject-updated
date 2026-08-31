@@ -433,6 +433,7 @@ A complete, pre-configured collection of REST API requests is available under:
 ---
 
 ## 👨‍💻 Project Information
+* **Author**: Logeshkanna R P
 * **Project Name**: EShoppingZone Microservices E-Commerce Platform
 * **Architecture**: Event-Driven Spring Boot 3.3 Microservices with Eureka, Gateway, OpenFeign, and RabbitMQ
 * **Repository**: [ESShoppingZone_Capgemini-TrainingProject-updated](https://github.com/Logeshkanna0406/ESShoppingZone_Capgemini-TrainingProject-updated.git)
